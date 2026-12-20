@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAI-201 clock: user manual · Horloge CAI-201 : mode d'emploi</title>
+<style>
+:root{color-scheme:light;--ink:#15181d;--dim:#5a616d;--line:#d5d9e0;--soft:#f4f5f7;--accent:#c1121f;--led:#ff3b30;--case:#121316;--off:#26272b;--mark:#c1121f}
+*{box-sizing:border-box}
+html:lang(en) .fr,html:lang(fr) .en{display:none!important}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 20px 80px}
+#bar{position:sticky;top:0;z-index:2;background:#fffffff0;border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;padding:8px 16px}
+#bar button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+#bar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+.cover{text-align:center;padding:12px 0 8px}
+.cover h1{font-size:34px;line-height:1.15;margin:12px 0 4px}
+.cover p{color:var(--dim);margin:4px 0}
+h2{font-size:24px;margin:36px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+h3{font-size:18px;margin:22px 0 6px}
+p,ul,ol{margin:8px 0}
+li{margin:3px 0}
+.key{display:inline-block;font:600 13px/1 system-ui,sans-serif;border:1.5px solid var(--ink);border-radius:5px;padding:3px 6px;background:#fff;white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--soft);border-radius:4px;padding:1px 4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:var(--soft);font-weight:600}
+td.c,th.c{text-align:center;white-space:nowrap}
+.note{background:var(--soft);border-left:4px solid var(--dim);padding:8px 12px;border-radius:4px;margin:10px 0}
+.warn{border-left-color:var(--accent)}
+figure{margin:12px 0;display:inline-flex;flex-direction:column;align-items:center;gap:4px;vertical-align:top}
+figcaption{font-size:13.5px;color:var(--dim);text-align:center;max-width:220px}
+.row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-start}
+svg.clk{display:block;width:200px;height:auto}
+.sm svg.clk,svg.clk.sm{width:112px}
+.lg svg.clk{width:min(100%,420px);margin:0 auto}
+.clk .on{fill:var(--led)}
+.clk .off{fill:var(--off)}
+.clk .bl{animation:blink .5s steps(1) infinite}
+.clk .mk{fill:var(--mark)}
+@keyframes blink{50%{fill:var(--off)}}
+@media (prefers-reduced-motion:reduce){.clk .bl{animation:none}}
+.legend{font-size:13.5px;color:var(--dim)}
+.legend .bar{display:inline-block;width:18px;height:4px;background:var(--mark);vertical-align:middle;margin-right:4px}
+.cols{columns:2;column-gap:28px}
+.cols li{break-inside:avoid}
+.cols ul{margin:0}
+dl.msgs{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center}
+dl.msgs dd{margin:0}
+.toc{columns:2;font-size:15px}
+.toc a{color:inherit}
+.small{font-size:13.5px;color:var(--dim)}
+@media (max-width:600px){.cols,.toc{columns:1}svg.clk{width:160px}}
+@page{margin:14mm 14mm 16mm}
+@media print{
+  :root{--line:#bbb}
+  #bar{display:none}
+  body{font-size:10pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .cover h1{font-size:22pt}
+  h2{font-size:15pt;margin-top:16pt;break-after:avoid}
+  h2.page{break-before:page}
+  h3{font-size:12pt;break-after:avoid}
+  table{font-size:9.5pt}
+  tr,figure,.note,dl.msgs>*,.keep,.row{break-inside:avoid}
+  th,td{padding:3pt 5pt}
+  .clk .bl{animation:none}
+  svg.clk{width:46mm}
+  .sm svg.clk,svg.clk.sm{width:23mm}
+  .lg svg.clk{width:90mm}
+  a{color:inherit;text-decoration:none}
+  .toc{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button type="button" id="bEn" lang="en">English</button>
+  <button type="button" id="bFr" lang="fr">Français</button>
+  <button type="button" id="bPrint"><span class="en">Print</span><span class="fr">Imprimer</span></button>
+</div>
+<main>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <div class="lg"><span class="clk" data-d="1035" data-dp="c"></span></div>
+  <h1><span class="en">CAI-201 Clock</span><span class="fr">Horloge CAI-201</span></h1>
+  <p><b><span class="en">User manual</span><span class="fr">Mode d'emploi</span></b></p>
+  <p class="small"><span class="en">For the replacement firmware, December 2026. The pictures of the display are simulated.</span>
+    <span class="fr">Pour le micrologiciel de remplacement, décembre 2026. Les images de l'afficheur sont simulées.</span></p>
+</div>
+
+<nav class="toc">
+  <ol>
+    <li><a href="#features"><span class="en">What the clock does</span><span class="fr">Ce que fait l'horloge</span></a></li>
+    <li><a href="#display"><span class="en">Buttons and display</span><span class="fr">Boutons et afficheur</span></a></li>
+    <li><a href="#everyday"><span class="en">Everyday use</span><span class="fr">Utilisation courante</span></a></li>
+    <li><a href="#alarms"><span class="en">Alarms</span><span class="fr">Alarmes</span></a></li>
+    <li><a href="#setclock"><span class="en">Setting the time and date</span><span class="fr">Régler l'heure et la date</span></a></li>
+    <li><a href="#options"><span class="en">Options menu</span><span class="fr">Menu des options</span></a></li>
+    <li><a href="#web"><span class="en">Settings from a web page</span><span class="fr">Réglages depuis une page web</span></a></li>
+    <li><a href="#dst"><span class="en">Summer time</span><span class="fr">Heure d'été</span></a></li>
+    <li><a href="#accuracy"><span class="en">Accuracy</span><span class="fr">Précision</span></a></li>
+    <li><a href="#reset"><span class="en">Power, battery and reset</span><span class="fr">Alimentation, pile et réinitialisation</span></a></li>
+    <li><a href="#messages"><span class="en">Messages and problems</span><span class="fr">Messages et problèmes</span></a></li>
+    <li><a href="#quick"><span class="en">Quick reference</span><span class="fr">Aide-mémoire</span></a></li>
+  </ol>
+</nav>
+
+<!-- ============================== 1 FEATURES ============================== -->
+<h2 id="features">1. <span class="en">What the clock does</span><span class="fr">Ce que fait l'horloge</span></h2>
+<div class="en cols">
+  <ul>
+    <li><b>Time</b> in 24-hour or 12-hour format, <b>date</b>, <b>weekday</b> and <b>temperature</b> (°C or °F).</li>
+    <li><b>1 to 5 alarms</b>, every day or Monday to Friday, with <b>9 melodies</b> and a 9-minute <b>snooze</b>.</li>
+    <li><b>Hourly beep</b> between two hours that you choose.</li>
+    <li><b>Automatic brightness</b> from its light sensor, or 3 fixed levels.</li>
+    <li><b>Automatic summer time</b> for 10 schedules around the world.</li>
+    <li><b>Accuracy correction</b> in hundredths of a second per day, and <b>temperature compensation</b> of the crystal.</li>
+    <li><b>Settings from a web page</b>: a phone or computer sends the time and every setting as flashes of light.</li>
+    <li>Keeps the time and settings on its <b>battery</b> (CR1220) when unplugged.</li>
+    <li>On the 7-colour display: <b>colour effects</b>.</li>
+  </ul>
+</div>
+<div class="fr cols">
+  <ul>
+    <li><b>Heure</b> au format 24 h ou 12 h, <b>date</b>, <b>jour de la semaine</b> et <b>température</b> (°C ou °F).</li>
+    <li><b>1 à 5 alarmes</b>, tous les jours ou du lundi au vendredi, avec <b>9 mélodies</b> et une <b>répétition</b> (snooze) de 9 minutes.</li>
+    <li><b>Bip horaire</b> entre deux heures de votre choix.</li>
+    <li><b>Luminosité automatique</b> grâce à son capteur de lumière, ou 3 niveaux fixes.</li>
+    <li><b>Heure d'été automatique</b> pour 10 calendriers dans le monde.</li>
+    <li><b>Correction de la dérive</b> au centième de seconde par jour, et <b>compensation en température</b> du quartz.</li>
+    <li><b>Réglages depuis une page web</b> : un téléphone ou un ordinateur envoie l'heure et tous les réglages par des éclairs de lumière.</li>
+    <li>Garde l'heure et les réglages grâce à sa <b>pile</b> (CR1220) lorsqu'elle est débranchée.</li>
+    <li>Sur l'afficheur 7 couleurs : <b>effets de couleur</b>.</li>
+  </ul>
+</div>
+
+<!-- ============================== 2 DISPLAY ============================== -->
+<h2 id="display" class="page">2. <span class="en">Buttons and display</span><span class="fr">Boutons et afficheur</span></h2>
+<p class="en">The clock has two buttons, <span class="key">SET</span> and <span class="key">UP</span>. This manual uses these words:</p>
+<p class="fr">L'horloge a deux boutons, <span class="key">SET</span> et <span class="key">UP</span>. Ce mode d'emploi utilise ces termes :</p>
+<table class="keep">
+  <tr><th class="en">Word</th><th class="fr">Terme</th><th class="en">Meaning</th><th class="fr">Signification</th></tr>
+  <tr><td><b class="en">Tap</b><b class="fr">Appui bref</b></td><td><span class="en">press and release</span><span class="fr">appuyer puis relâcher</span></td></tr>
+  <tr><td><b class="en">Hold</b><b class="fr">Appui long</b></td><td><span class="en">keep pressed for 1.5 seconds</span><span class="fr">maintenir appuyé 1,5 seconde</span></td></tr>
+  <tr><td><b class="en">Tap both</b><b class="fr">Appui sur les deux</b></td><td><span class="en">press <span class="key">SET</span> and <span class="key">UP</span> together, then release</span><span class="fr">appuyer ensemble sur <span class="key">SET</span> et <span class="key">UP</span>, puis relâcher</span></td></tr>
+</table>
+
+<h3><span class="en">The display</span><span class="fr">L'afficheur</span></h3>
+<p class="en">Four digits and four small marks. In the pictures, a <span class="legend"><span class="bar"></span></span> red bar under digits means they <b>blink</b>: that is the value being changed.</p>
+<p class="fr">Quatre chiffres et quatre petits signes. Dans les images, une <span class="legend"><span class="bar"></span></span> barre rouge sous des chiffres signifie qu'ils <b>clignotent</b> : c'est la valeur en cours de réglage.</p>
+<div class="row">
+  <figure><span class="clk" data-d="1035" data-dp="pc"></span><figcaption><span class="en">Dot at the top left: <b>PM</b> (12-hour format). Colon: blinks every second.</span><span class="fr">Point en haut à gauche : <b>après-midi</b> (format 12 h). Deux-points : clignotent chaque seconde.</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 225" data-dp="d"></span><figcaption><span class="en">Dash in the middle: the <b>date</b>, here 2 (February) 25.</span><span class="fr">Tiret au milieu : la <b>date</b>, ici 2 (février) 25 : mois, puis jour.</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 21C" data-dp="o"></span><figcaption><span class="en">Degree dot: the <b>temperature</b>, 21 °C.</span><span class="fr">Petit rond : la <b>température</b>, 21 °C.</span></figcaption></figure>
+  <figure><span class="clk" data-d=" -3-"></span><figcaption><span class="en">The <b>weekday</b>: 1 = Monday … 7 = Sunday. Here Wednesday.</span><span class="fr">Le <b>jour de la semaine</b> : 1 = lundi … 7 = dimanche. Ici mercredi.</span></figcaption></figure>
+</div>
+<p class="small en">The display has no letters, so some look odd: S looks like 5, Z like 2, I like 1, and N like an upside-down U.</p>
+<p class="small fr">L'afficheur n'a pas de vraies lettres : S ressemble à 5, Z à 2, I à 1, et N à un U à l'envers.</p>
+
+<!-- ============================== 3 EVERYDAY ============================== -->
+<h2 id="everyday" class="page">3. <span class="en">Everyday use</span><span class="fr">Utilisation courante</span></h2>
+<div class="en">
+  <p>Normally the clock shows the time. You can choose in the options (<span class="code">dP</span>) to show the temperature, date and weekday in turn as well: the time for 10 seconds, each other item for 3 seconds.</p>
+  <h3>Take a quick look</h3>
+  <p>Tap <span class="key">SET</span> to see the <b>date</b>, again for the <b>weekday</b>, again for the <b>temperature</b>, and once more to go back. After 4 seconds without a button, the time comes back by itself.</p>
+  <h3>Brightness</h3>
+  <p>With automatic brightness (the default), the display dims in a dark room and is brighter in daylight.</p>
+  <h3>Hourly beep</h3>
+  <p>Two short beeps on the hour, from 7:00 to 21:00 by default. Choose the hours in the options, or switch it off.</p>
+</div>
+<div class="fr">
+  <p>Normalement l'horloge affiche l'heure. Dans les options (<span class="code">dP</span>), vous pouvez aussi faire défiler la température, la date et le jour : l'heure pendant 10 secondes, chacun des autres pendant 3 secondes.</p>
+  <h3>Coup d'œil rapide</h3>
+  <p>Appui bref sur <span class="key">SET</span> : la <b>date</b> ; encore : le <b>jour de la semaine</b> ; encore : la <b>température</b> ; une fois de plus : retour à l'heure. Après 4 secondes sans toucher aux boutons, l'heure revient d'elle-même.</p>
+  <h3>Luminosité</h3>
+  <p>En luminosité automatique (réglage d'origine), l'afficheur baisse dans une pièce sombre et s'éclaircit en plein jour.</p>
+  <h3>Bip horaire</h3>
+  <p>Deux bips courts à chaque heure pile, de 7 h à 21 h par défaut. Choisissez les heures dans les options, ou désactivez-le.</p>
+</div>
+
+<!-- ============================== 4 ALARMS ============================== -->
+<h2 id="alarms">4. <span class="en">Alarms</span><span class="fr">Alarmes</span></h2>
+<div class="en">
+  <p>The clock has 1 alarm at first. The options can add up to 5 (<span class="code">AL</span>). All alarms ring either every day or Monday to Friday (option <span class="code">E</span>).</p>
+  <h3>See an alarm, switch it on or off</h3>
+  <ol>
+    <li>Tap <span class="key">UP</span>: the clock shows alarm 1. With several alarms, <span class="code">A1</span> appears first, then its time.</li>
+    <li>Tap <span class="key">UP</span> again to switch it <b>on</b> (its time is shown) or <b>off</b> (<span class="code">oFF</span>).</li>
+    <li>Tap <span class="key">SET</span> for the next alarm, or to go back to the time.</li>
+  </ol>
+  <h3>Set an alarm</h3>
+  <ol>
+    <li>Hold <span class="key">UP</span>: from the time, this sets alarm 1; while another alarm is shown, that one. Setting an alarm also switches it on.</li>
+    <li>The hour blinks: tap <span class="key">UP</span> to change it (hold to go fast). Tap <span class="key">SET</span>.</li>
+    <li>The minutes blink: change them with <span class="key">UP</span>. Tap <span class="key">SET</span>: the alarm is saved and shown.</li>
+  </ol>
+</div>
+<div class="fr">
+  <p>L'horloge a d'abord 1 alarme. Les options permettent d'en avoir jusqu'à 5 (<span class="code">AL</span>). Toutes les alarmes sonnent soit tous les jours, soit du lundi au vendredi (option <span class="code">E</span>).</p>
+  <h3>Voir une alarme, l'activer ou la désactiver</h3>
+  <ol>
+    <li>Appui bref sur <span class="key">UP</span> : l'horloge montre l'alarme 1. S'il y en a plusieurs, <span class="code">A1</span> apparaît d'abord, puis son heure.</li>
+    <li>Nouvel appui bref sur <span class="key">UP</span> pour l'<b>activer</b> (son heure s'affiche) ou la <b>désactiver</b> (<span class="code">oFF</span>).</li>
+    <li>Appui bref sur <span class="key">SET</span> pour l'alarme suivante, ou pour revenir à l'heure.</li>
+  </ol>
+  <h3>Régler une alarme</h3>
+  <ol>
+    <li>Appui long sur <span class="key">UP</span> : depuis l'heure, on règle l'alarme 1 ; si une autre alarme est affichée, celle-ci. Régler une alarme l'active aussi.</li>
+    <li>L'heure clignote : appuis brefs sur <span class="key">UP</span> pour la changer (appui long pour aller vite). Appui bref sur <span class="key">SET</span>.</li>
+    <li>Les minutes clignotent : changez-les avec <span class="key">UP</span>. Appui bref sur <span class="key">SET</span> : l'alarme est enregistrée et affichée.</li>
+  </ol>
+</div>
+<div class="row">
+  <figure><span class="clk" data-d="A2  "></span><figcaption><span class="en">Alarm 2 (with several alarms)</span><span class="fr">Alarme 2 (s'il y en a plusieurs)</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 630" data-dp="c"></span><figcaption><span class="en">It is on, at 6:30</span><span class="fr">Elle est active, à 6 h 30</span></figcaption></figure>
+  <figure><span class="clk" data-d="oFF "></span><figcaption><span class="en">It is off</span><span class="fr">Elle est désactivée</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 630" data-dp="c" data-bl="01"></span><figcaption><span class="en">Setting it: the hour blinks</span><span class="fr">Réglage : l'heure clignote</span></figcaption></figure>
+</div>
+<h3><span class="en">When the alarm rings</span><span class="fr">Quand l'alarme sonne</span></h3>
+<table class="keep">
+  <tr><td><span class="key">UP</span></td><td><span class="en"><b>Snooze</b>: it rings again in 9 minutes. Meanwhile the colon stays lit instead of blinking.</span><span class="fr"><b>Répétition</b> : elle sonne de nouveau dans 9 minutes. Pendant ce temps, les deux-points restent allumés au lieu de clignoter.</span></td></tr>
+  <tr><td><span class="key">SET</span></td><td><span class="en"><b>Off</b> until the next time.</span><span class="fr"><b>Arrêt</b> jusqu'à la prochaine fois.</span></td></tr>
+  <tr><td><span class="en">Snoozing:</span><span class="fr">En répétition :</span> <span class="key">SET</span></td><td><span class="en">Cancels the snooze: <span class="code">oFF</span>.</span><span class="fr">Annule la répétition : <span class="code">oFF</span>.</span></td></tr>
+  <tr><td><span class="en">No button</span><span class="fr">Aucun bouton</span></td><td><span class="en">It stops by itself after 60 seconds.</span><span class="fr">Elle s'arrête d'elle-même après 60 secondes.</span></td></tr>
+</table>
+
+<!-- ============================== 5 SET CLOCK ============================== -->
+<h2 id="setclock">5. <span class="en">Setting the time and date</span><span class="fr">Régler l'heure et la date</span></h2>
+<div class="en">
+  <ol>
+    <li>Hold <span class="key">SET</span>. The hour blinks.</li>
+    <li>Tap <span class="key">UP</span> to change the blinking value (hold it to go fast), then tap <span class="key">SET</span> for the next one: <b>hour, minutes, year, month, day</b>. Changing the minutes restarts the seconds at 0.</li>
+    <li>After the day, tap <span class="key">SET</span>, or hold <span class="key">SET</span> at any step: it is saved. It is also saved after 15 seconds without a button.</li>
+  </ol>
+  <p>The weekday follows from the date. With summer time on, set the time as it is now: the clock works out by itself whether it is summer time.</p>
+  <p>Easier: send the time from the web page (section 7). It is right to the second.</p>
+</div>
+<div class="fr">
+  <ol>
+    <li>Appui long sur <span class="key">SET</span>. L'heure clignote.</li>
+    <li>Appuis brefs sur <span class="key">UP</span> pour changer la valeur qui clignote (appui long pour aller vite), puis appui bref sur <span class="key">SET</span> pour la suivante : <b>heure, minutes, année, mois, jour</b>. Changer les minutes remet les secondes à 0.</li>
+    <li>Après le jour, appui bref sur <span class="key">SET</span>, ou appui long sur <span class="key">SET</span> à n'importe quelle étape : c'est enregistré. C'est aussi enregistré après 15 secondes sans toucher aux boutons.</li>
+  </ol>
+  <p>Le jour de la semaine se déduit de la date. Avec l'heure d'été automatique, réglez l'heure telle qu'elle est maintenant : l'horloge sait d'elle-même si c'est l'heure d'été.</p>
+  <p>Plus simple : envoyez l'heure depuis la page web (section 7). Elle est juste à la seconde près.</p>
+</div>
+<div class="row">
+  <figure><span class="clk" data-d="1035" data-dp="c" data-bl="01"></span><figcaption><span class="en">1. Hour</span><span class="fr">1. Heure</span></figcaption></figure>
+  <figure><span class="clk" data-d="1035" data-dp="c" data-bl="23"></span><figcaption><span class="en">2. Minutes</span><span class="fr">2. Minutes</span></figcaption></figure>
+  <figure><span class="clk" data-d="2027" data-bl="23"></span><figcaption><span class="en">3. Year</span><span class="fr">3. Année</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 225" data-dp="d" data-bl="01"></span><figcaption><span class="en">4. Month</span><span class="fr">4. Mois</span></figcaption></figure>
+  <figure><span class="clk" data-d=" 225" data-dp="d" data-bl="23"></span><figcaption><span class="en">5. Day</span><span class="fr">5. Jour</span></figcaption></figure>
+</div>
+
+<!-- ============================== 6 OPTIONS ============================== -->
+<h2 id="options" class="page">6. <span class="en">Options menu</span><span class="fr">Menu des options</span></h2>
+<div class="en">
+  <p><b>Tap both</b> buttons to open the options. In each step, <span class="key">UP</span> changes the blinking value (hold to repeat) and <span class="key">SET</span> goes to the next step. Hold <span class="key">SET</span> to save and leave at any step. The last step saves and leaves too, and so do 15 seconds without a button.</p>
+</div>
+<div class="fr">
+  <p><b>Appui sur les deux</b> boutons pour ouvrir les options. À chaque étape, <span class="key">UP</span> change la valeur qui clignote (appui long pour répéter) et <span class="key">SET</span> passe à l'étape suivante. Appui long sur <span class="key">SET</span> pour enregistrer et sortir à n'importe quelle étape. La dernière étape enregistre et sort aussi, de même que 15 secondes sans toucher aux boutons.</p>
+</div>
+<table class="opts">
+  <tr><th class="c">#</th><th><span class="en">Display</span><span class="fr">Affichage</span></th><th><span class="en">Setting and values</span><span class="fr">Réglage et valeurs</span></th><th><span class="en">At first</span><span class="fr">D'origine</span></th></tr>
+  <tr><td class="c">1</td><td class="sm"><span class="clk" data-d="24H " data-bl="0123"></span></td>
+    <td><span class="en"><b>Time format</b>: 24H or 12H. In 12H, the PM dot lights in the afternoon.</span><span class="fr"><b>Format de l'heure</b> : 24H ou 12H. En 12H, le point « après-midi » s'allume l'après-midi.</span></td><td>24H</td></tr>
+  <tr><td class="c">2–3</td><td class="sm"><span class="clk" data-d=" 721" data-dp="d" data-bl="01"></span></td>
+    <td><span class="en"><b>Hourly beep</b>: first hour, then last hour (0–23). The same hour twice switches it off. 22–6 goes over midnight.</span><span class="fr"><b>Bip horaire</b> : première heure, puis dernière heure (0–23). Deux fois la même heure le désactive. 22–6 passe par minuit.</span></td><td>7–21</td></tr>
+  <tr><td class="c">4</td><td class="sm"><span class="clk" data-d="AL 1" data-dp="d" data-bl="3"></span></td>
+    <td><span class="en"><b>Number of alarms</b>: 1 to 5. Set them with <span class="key">UP</span> (section 4).</span><span class="fr"><b>Nombre d'alarmes</b> : 1 à 5. Réglez-les avec <span class="key">UP</span> (section 4).</span></td><td>1</td></tr>
+  <tr><td class="c">5</td><td class="sm"><span class="clk" data-d="oN E" data-dp="c" data-bl="01"></span></td>
+    <td><span class="en"><b>Alarm days</b>: <span class="code">oN</span> every day, <span class="code">--</span> Monday to Friday.</span><span class="fr"><b>Jours des alarmes</b> : <span class="code">oN</span> tous les jours, <span class="code">--</span> du lundi au vendredi.</span></td><td>oN</td></tr>
+  <tr><td class="c">6</td><td class="sm"><span class="clk" data-d="oN L" data-dp="d" data-bl="01"></span></td>
+    <td><span class="en"><b>Automatic brightness</b>: <span class="code">oN</span> or <span class="code">--</span> (off).</span><span class="fr"><b>Luminosité automatique</b> : <span class="code">oN</span> ou <span class="code">--</span> (désactivée).</span></td><td>oN</td></tr>
+  <tr><td class="c">7</td><td class="sm"><span class="clk" data-d=" L3 " data-dp="d" data-bl="2"></span></td>
+    <td><span class="en"><b>Brightness</b> 1 to 3, when automatic brightness is off. Otherwise it does not blink and cannot be changed.</span><span class="fr"><b>Luminosité</b> 1 à 3, si la luminosité automatique est désactivée. Sinon elle ne clignote pas et ne peut pas être changée.</span></td><td>3</td></tr>
+  <tr><td class="c">8</td><td class="sm"><span class="clk" data-d=" 21C" data-dp="o" data-bl="012"></span></td>
+    <td><span class="en"><b>Temperature calibration</b>: shows the temperature with the calibration applied. Each <span class="key">UP</span> adds 1 °C, from −9 to +9 °C. Useful because the clock's own warmth raises its reading.</span><span class="fr"><b>Étalonnage de la température</b> : affiche la température corrigée. Chaque <span class="key">UP</span> ajoute 1 °C, de −9 à +9 °C. Utile car la chaleur de l'horloge elle-même augmente la mesure.</span></td><td>0</td></tr>
+  <tr><td class="c">9</td><td class="sm"><span class="clk" data-d="   C" data-dp="o" data-bl="3"></span></td>
+    <td><span class="en"><b>Temperature unit</b>: C or F.</span><span class="fr"><b>Unité de température</b> : C ou F.</span></td><td>C</td></tr>
+  <tr><td class="c">10</td><td class="sm"><span class="clk" data-d="dC 3" data-dp="d" data-bl="3" data-rgb="1"></span></td>
+    <td><span class="en"><b>Colours</b>, 7-colour display only (skipped otherwise): 1 a colour per item shown, 2 a colour per digit, 3 all digits change colour together, 4 each digit changes. With 1 or 2, four more steps choose the colours.</span><span class="fr"><b>Couleurs</b>, afficheur 7 couleurs seulement (sinon cette étape est sautée) : 1 une couleur par élément affiché, 2 une couleur par chiffre, 3 tous les chiffres changent de couleur ensemble, 4 chaque chiffre change. Avec 1 ou 2, quatre étapes de plus choisissent les couleurs.</span></td><td>3</td></tr>
+  <tr><td class="c">11</td><td class="sm"><span class="clk" data-d="dU 1" data-dp="d" data-bl="3"></span></td>
+    <td><span class="en"><b>Alarm melody</b> 1 to 9, played once when chosen: 1 Für Elise, 2 Ode to Joy, 3 Toreador Song, 4 Twinkle Twinkle, 5 Frère Jacques, 6 Westminster chimes, 7 four quick beeps, 8 slow single beep, 9 ding-dong.</span><span class="fr"><b>Mélodie d'alarme</b> 1 à 9, jouée une fois quand on la choisit : 1 Lettre à Élise, 2 Hymne à la joie, 3 Air du toréador, 4 Ah ! vous dirai-je, maman, 5 Frère Jacques, 6 carillon de Westminster, 7 quatre bips rapides, 8 bip lent, 9 ding-dong.</span></td><td>1</td></tr>
+  <tr><td class="c">12</td><td class="sm"><span class="clk" data-d="-34d" data-dp="c" data-bl="012"></span></td>
+    <td><span class="en"><b>Time correction</b>, seconds per day, in steps of 0.5 (shown to 0.1): <span class="code">-3:4d</span> = 3.4 s slower each day. −9 to +9. See section 9.</span><span class="fr"><b>Correction de l'heure</b>, secondes par jour, par pas de 0,5 (affichée au dixième) : <span class="code">-3:4d</span> = 3,4 s de moins chaque jour. −9 à +9. Voir section 9.</span></td><td>0</td></tr>
+  <tr><td class="c">13</td><td class="sm"><span class="clk" data-d="-342" data-dp="c" data-bl="23"></span></td>
+    <td><span class="en"><b>The same, exactly</b>, in steps of 0.01: <span class="code">-3:42</span> = −3.42 s per day.</span><span class="fr"><b>La même, exactement</b>, par pas de 0,01 : <span class="code">-3:42</span> = −3,42 s par jour.</span></td><td>0:00</td></tr>
+  <tr><td class="c">14</td><td class="sm"><span class="clk" data-d="265t" data-dp="c" data-bl="012"></span></td>
+    <td><span class="en"><b>T0, temperature compensation</b>: <span class="code">--  t</span> off, or 15.0 to 35.0 °C in steps of 0.5. See section 9.</span><span class="fr"><b>T0, compensation en température</b> : <span class="code">--  t</span> désactivée, ou 15,0 à 35,0 °C par pas de 0,5. Voir section 9.</span></td><td>--</td></tr>
+  <tr><td class="c">15</td><td class="sm"><span class="clk" data-d="dSEU" data-dp="c" data-bl="23"></span></td>
+    <td><span class="en"><b>Summer time</b>: <span class="code">dS:--</span> off, or one of 10 schedules (section 8). Choosing one never moves the clock.</span><span class="fr"><b>Heure d'été</b> : <span class="code">dS:--</span> désactivée, ou l'un des 10 calendriers (section 8). En choisir un ne change pas l'heure affichée.</span></td><td>--</td></tr>
+  <tr><td class="c">16</td><td class="sm"><span class="clk" data-d="dP 1" data-dp="d" data-bl="3"></span></td>
+    <td><span class="en"><b>What the display shows</b>: 1 time only, 2 time and temperature, 3 time, date and weekday, 4 all in turn.</span><span class="fr"><b>Ce qu'affiche l'horloge</b> : 1 l'heure seule, 2 l'heure et la température, 3 l'heure, la date et le jour, 4 tout, à tour de rôle.</span></td><td>1</td></tr>
+</table>
+
+<!-- ============================== 7 WEB ============================== -->
+<h2 id="web" class="page">7. <span class="en">Settings from a web page</span><span class="fr">Réglages depuis une page web</span></h2>
+<div class="en">
+  <p>The page <span class="code">web/clock.html</span> sets the time to the second, and any setting, without the buttons. It works on a phone, tablet or computer, without internet. It sends everything as a small blinking square, which the clock reads with its light sensor.</p>
+  <h3>How to send</h3>
+  <ol>
+    <li>Open <span class="code">clock.html</span>. Tick the parts to send: <b>Date and time</b>, <b>Alarms</b>, <b>Options</b>, <b>Colours</b>. Only ticked parts change on the clock; the others stay as they are.</li>
+    <li>Choose the values. The page cannot read the clock, but the browser remembers your choices for next time.</li>
+    <li>Press <b>Send to clock</b>. Within the countdown, hold the clock's <b>light sensor</b> against the square.</li>
+    <li>The clock shows <span class="code">rEC</span> while it receives. When it has everything, it <b>beeps</b> and shows <span class="code">donE</span>. Press <b>Stop</b>.</li>
+  </ol>
+  <p>The page sends again and again until you press Stop, so a failed try (<span class="code">Err</span>, no beep) is simply repeated. Sending takes about 10 seconds for the time, and about 17 seconds for time, an alarm and options.</p>
+  <p class="note warn"><b>Flashing light:</b> the square flashes 2 to 10 times a second. Do not use the page if flashing light can give you seizures, and cover the square with the clock as soon as it appears.</p>
+  <h3>What the page can set</h3>
+</div>
+<div class="fr">
+  <p>La page <span class="code">web/clock.html</span> règle l'heure à la seconde près, et n'importe quel réglage, sans les boutons. Elle fonctionne sur un téléphone, une tablette ou un ordinateur, sans internet. Elle envoie tout sous la forme d'un petit carré clignotant, que l'horloge lit avec son capteur de lumière.</p>
+  <h3>Comment envoyer</h3>
+  <ol>
+    <li>Ouvrez <span class="code">clock.html</span>. Choisissez « Français » en haut, puis cochez ce qu'il faut envoyer : <b>Date et heure</b>, <b>Alarmes</b>, <b>Options</b>, <b>Couleurs</b>. Seules les parties cochées changent sur l'horloge ; les autres restent telles quelles.</li>
+    <li>Choisissez les valeurs. La page ne peut pas lire l'horloge, mais le navigateur retient vos choix pour la prochaine fois.</li>
+    <li>Appuyez sur <b>Envoyer à l'horloge</b>. Pendant le compte à rebours, tenez le <b>capteur de lumière</b> de l'horloge contre le carré.</li>
+    <li>L'horloge affiche <span class="code">rEC</span> pendant la réception. Quand elle a tout reçu, elle <b>bipe</b> et affiche <span class="code">donE</span>. Appuyez sur <b>Arrêter</b>.</li>
+  </ol>
+  <p>La page renvoie le message jusqu'à ce que vous appuyiez sur Arrêter : un essai raté (<span class="code">Err</span>, pas de bip) est simplement répété. L'envoi dure environ 10 secondes pour l'heure, et environ 17 secondes pour l'heure, une alarme et les options.</p>
+  <p class="note warn"><b>Lumière clignotante :</b> le carré clignote 2 à 10 fois par seconde. N'utilisez pas cette page si la lumière clignotante peut vous provoquer des crises, et couvrez le carré avec l'horloge dès qu'il apparaît.</p>
+  <h3>Ce que la page peut régler</h3>
+</div>
+<table>
+  <tr><th><span class="en">Part of the page</span><span class="fr">Partie de la page</span></th><th><span class="en">Settings</span><span class="fr">Réglages</span></th></tr>
+  <tr><td><b class="en">Date and time</b><b class="fr">Date et heure</b></td><td><span class="en">This device's time, or another one that you enter, to the second. The time shown at the top of the part runs on from the moment you enter it, and the sending screen shows the time it sets. The clock is only as right as this device's time.</span><span class="fr">L'heure de cet appareil, ou une autre que vous saisissez, à la seconde près. L'heure affichée en haut de la partie avance à partir du moment où vous la saisissez, et l'écran d'envoi affiche l'heure qu'il règle. L'horloge n'est juste que si l'heure de cet appareil l'est.</span></td></tr>
+  <tr><td><b class="en">Alarms</b><b class="fr">Alarmes</b></td><td><span class="en">Number of alarms, each one's time and on/off, every day or Monday to Friday.</span><span class="fr">Nombre d'alarmes, l'heure et l'état de chacune, tous les jours ou du lundi au vendredi.</span></td></tr>
+  <tr><td><b>Options</b></td><td><span class="en">Time format, summer time (with each rule explained), what the display shows, brightness, alarm melody, hourly beep, temperature unit and calibration, time correction, temperature compensation and T0.</span><span class="fr">Format de l'heure, heure d'été (avec chaque règle expliquée), affichage, luminosité, mélodie d'alarme, bip horaire, unité et correction de la température, correction de l'heure, compensation en température et T0.</span></td></tr>
+  <tr><td><b class="en">Colours</b><b class="fr">Couleurs</b></td><td><span class="en">7-colour display only: the colour mode and the colours.</span><span class="fr">Afficheur 7 couleurs seulement : le mode et les couleurs.</span></td></tr>
+  <tr><td><b class="en">Speed</b><b class="fr">Vitesse</b></td><td><span class="en">Fast, Normal, or Slow (most reliable). Try Slow if Normal fails.</span><span class="fr">Rapide, Normale, ou Lente (la plus fiable). Essayez Lente si Normale échoue.</span></td></tr>
+</table>
+<div class="row">
+  <figure><span class="clk" data-d=" rEC"></span><figcaption><span class="en">Receiving</span><span class="fr">Réception en cours</span></figcaption></figure>
+  <figure><span class="clk" data-d="donE"></span><figcaption><span class="en">Done, with a beep</span><span class="fr">Terminé, avec un bip</span></figcaption></figure>
+  <figure><span class="clk" data-d=" Err"></span><figcaption><span class="en">Failed: the page sends again</span><span class="fr">Échec : la page renvoie</span></figcaption></figure>
+</div>
+<div class="en">
+  <h3>Tips</h3>
+  <ul>
+    <li>The clock listens all the time, except while an alarm rings, while a setting is being changed, or while a button is pressed.</li>
+    <li>Turn the screen's brightness up, and keep the sensor flat on the square, out of strong light.</li>
+    <li>If it keeps failing, choose <b>Slow</b>.</li>
+  </ul>
+</div>
+<div class="fr">
+  <h3>Conseils</h3>
+  <ul>
+    <li>L'horloge écoute en permanence, sauf pendant qu'une alarme sonne, pendant un réglage, ou quand un bouton est appuyé.</li>
+    <li>Montez la luminosité de l'écran, et gardez le capteur à plat sur le carré, à l'abri d'une forte lumière.</li>
+    <li>Si cela échoue sans cesse, choisissez la vitesse <b>Lente</b>.</li>
+  </ul>
+</div>
+
+<!-- ============================== 8 DST ============================== -->
+<h2 id="dst">8. <span class="en">Summer time</span><span class="fr">Heure d'été</span></h2>
+<div class="en">
+  <p>With a schedule chosen (option 15 or the web page), the clock moves itself one hour forward in spring and back in autumn. If it was unplugged at that moment, it changes when it is plugged in again. Choose <span class="code">dS:--</span> where there is no summer time, or if your country changed its rules. Rules checked on 17 December 2026.</p>
+</div>
+<div class="fr">
+  <p>Avec un calendrier choisi (option 15 ou page web), l'horloge avance d'elle-même d'une heure au printemps et recule en automne. Si elle était débranchée à ce moment-là, elle change quand on la rebranche. Choisissez <span class="code">dS:--</span> là où il n'y a pas d'heure d'été, ou si votre pays a changé ses règles. Règles vérifiées le 17 décembre 2026.</p>
+</div>
+<table>
+  <tr><th><span class="en">Display</span><span class="fr">Affichage</span></th><th><span class="en">For</span><span class="fr">Pour</span></th><th><span class="en">Summer time starts</span><span class="fr">L'heure d'été commence</span></th><th><span class="en">ends</span><span class="fr">finit</span></th></tr>
+  <tr><td class="sm"><span class="clk" data-d="dS--" data-dp="c"></span></td><td colspan="3"><span class="en">Off</span><span class="fr">Désactivée</span></td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSGb" data-dp="c"></span></td><td><span class="en">UK, Ireland, Portugal, Canary Islands</span><span class="fr">Royaume-Uni, Irlande, Portugal, Canaries</span></td><td class="x" data-r="last-sun-mar">1:00</td><td class="x" data-r="last-sun-oct">2:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSEU" data-dp="c"></span></td><td><span class="en">Central Europe: Spain and France to Poland and Serbia</span><span class="fr">Europe centrale : de l'Espagne et la France à la Pologne et la Serbie</span></td><td class="x" data-r="last-sun-mar">2:00</td><td class="x" data-r="last-sun-oct">3:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSEE" data-dp="c"></span></td><td><span class="en">Eastern Europe: Finland, the Baltics, Ukraine, Moldova, Romania, Bulgaria, Greece, Cyprus</span><span class="fr">Europe de l'Est : Finlande, pays baltes, Ukraine, Moldavie, Roumanie, Bulgarie, Grèce, Chypre</span></td><td class="x" data-r="last-sun-mar">3:00</td><td class="x" data-r="last-sun-oct">4:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSUS" data-dp="c"></span></td><td><span class="en">USA, eastern Canada, Mexico's US border, Bermuda, Bahamas, Haiti</span><span class="fr">États-Unis, est du Canada, frontière nord du Mexique, Bermudes, Bahamas, Haïti</span></td><td class="x" data-r="2nd-sun-mar">2:00</td><td class="x" data-r="1st-sun-nov">2:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSAU" data-dp="c"></span></td><td><span class="en">Australia: NSW, Victoria, Tasmania, ACT, South Australia; Norfolk Island</span><span class="fr">Australie : NSW, Victoria, Tasmanie, ACT, Australie-Méridionale ; île Norfolk</span></td><td class="x" data-r="1st-sun-oct">2:00</td><td class="x" data-r="1st-sun-apr">3:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSnZ" data-dp="c"></span></td><td><span class="en">New Zealand</span><span class="fr">Nouvelle-Zélande</span></td><td class="x" data-r="last-sun-sep">2:00</td><td class="x" data-r="1st-sun-apr">3:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSCL" data-dp="c"></span></td><td><span class="en">Chile, except Easter Island, Aysén and Magallanes</span><span class="fr">Chili, sauf île de Pâques, Aysén et Magallanes</span></td><td class="x" data-r="sun-from-2-sep">0:00</td><td class="x" data-r="sun-from-2-apr">0:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSIL" data-dp="c"></span></td><td><span class="en">Israel</span><span class="fr">Israël</span></td><td class="x" data-r="fri-before-last-sun-mar">2:00</td><td class="x" data-r="last-sun-oct">2:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSEG" data-dp="c"></span></td><td><span class="en">Egypt</span><span class="fr">Égypte</span></td><td class="x" data-r="last-fri-apr">0:00</td><td class="x" data-r="last-thu-oct">24:00</td></tr>
+  <tr><td class="sm"><span class="clk" data-d="dSLb" data-dp="c"></span></td><td><span class="en">Lebanon</span><span class="fr">Liban</span></td><td class="x" data-r="last-sun-mar">0:00</td><td class="x" data-r="last-sun-oct">0:00</td></tr>
+</table>
+<p class="small"><span class="en">Times are the clock's, just before the change. With summer time on, set the time as it is now: choosing a schedule, or setting the time, never makes the clock jump.</span><span class="fr">Heures de l'horloge, juste avant le changement. Avec l'heure d'été, réglez l'heure telle qu'elle est maintenant : choisir un calendrier, ou régler l'heure, ne fait jamais sauter l'horloge.</span></p>
+
+<!-- ============================== 9 ACCURACY ============================== -->
+<h2 id="accuracy" class="page">9. <span class="en">Accuracy</span><span class="fr">Précision</span></h2>
+<div class="en">
+  <p>The clock keeps time with a watch crystal, which typically gains or loses a few seconds a week. Two settings make up for it. Both are applied once a night, at 5:00, in a single small step. The first night after you set the time, the step is only for the hours since then.</p>
+  <h3>Time correction (options 12 and 13)</h3>
+  <p>Seconds to add each day, −9.00 to +9.00. If the clock loses 3 seconds a week, set +0.43. Option 12 goes in steps of 0.5, option 13 then sets the hundredths.</p>
+  <h3>Temperature compensation, T0 (option 14)</h3>
+  <p>A watch crystal runs fastest at one temperature, T0 (usually 20 to 30 °C), and slower the warmer or colder it gets. With T0 set, the clock measures the temperature every minute and adds what it lost. The time correction is then the one at T0.</p>
+  <h3>Finding the values</h3>
+  <ul>
+    <li><b>Simple</b>: note how far the clock is off after a few weeks, divide by the days, and change the correction by that much.</li>
+    <li><b>Exact</b>: connect the clock to a computer with a USB-serial adapter and run <span class="code">make drift</span> for a day: it shows the correction to set. With logs at different temperatures, <span class="code">make t0</span> or the page <span class="code">web/t0.html</span> gives T0 and the matching correction, with charts and their uncertainty.</li>
+  </ul>
+  <p>Setting the time, from the buttons or the web page, does not change the correction.</p>
+</div>
+<div class="fr">
+  <p>L'horloge garde l'heure grâce à un quartz de montre, qui avance ou retarde en général de quelques secondes par semaine. Deux réglages compensent cela. Tous deux s'appliquent une fois par nuit, à 5 h 00, en un seul petit pas. La première nuit après un réglage de l'heure, ce pas ne vaut que pour les heures écoulées depuis.</p>
+  <h3>Correction de l'heure (options 12 et 13)</h3>
+  <p>Secondes à ajouter chaque jour, de −9,00 à +9,00. Si l'horloge retarde de 3 secondes par semaine, réglez +0,43. L'option 12 va par pas de 0,5, puis l'option 13 règle les centièmes.</p>
+  <h3>Compensation en température, T0 (option 14)</h3>
+  <p>Un quartz de montre est le plus rapide à une certaine température, T0 (en général 20 à 30 °C), et ralentit quand il fait plus chaud ou plus froid. Avec T0 réglé, l'horloge mesure la température chaque minute et rattrape ce qu'elle a perdu. La correction de l'heure est alors celle à T0.</p>
+  <h3>Trouver les valeurs</h3>
+  <ul>
+    <li><b>Simple</b> : notez de combien l'horloge s'est écartée après quelques semaines, divisez par le nombre de jours, et changez la correction d'autant.</li>
+    <li><b>Exact</b> : reliez l'horloge à un ordinateur avec un adaptateur USB-série et lancez <span class="code">make drift</span> pendant une journée : il affiche la correction à régler. Avec des mesures à différentes températures, <span class="code">make t0</span> ou la page <span class="code">web/t0.html</span> donnent T0 et la correction qui va avec, avec graphiques et incertitudes.</li>
+  </ul>
+  <p>Régler l'heure, avec les boutons ou la page web, ne change pas la correction.</p>
+</div>
+<div class="row">
+  <figure><span class="clk" data-d=" 043" data-dp="c" data-bl="23"></span><figcaption><span class="en">Correction +0.43 s per day</span><span class="fr">Correction +0,43 s par jour</span></figcaption></figure>
+  <figure><span class="clk" data-d="250t" data-dp="c" data-bl="012"></span><figcaption><span class="en">T0 = 25.0 °C</span><span class="fr">T0 = 25,0 °C</span></figcaption></figure>
+  <figure><span class="clk" data-d="-- t" data-bl="012"></span><figcaption><span class="en">No temperature compensation</span><span class="fr">Pas de compensation en température</span></figcaption></figure>
+</div>
+
+<!-- ============================== 10 RESET ============================== -->
+<h2 id="reset">10. <span class="en">Power, battery and reset</span><span class="fr">Alimentation, pile et réinitialisation</span></h2>
+<div class="en">
+  <ul>
+    <li>The clock is powered by USB (5 V). When unplugged, the display goes dark, but its <b>CR1220 battery</b> keeps the time and every setting. The battery is not rechargeable: replace it when the clock forgets the time while unplugged.</li>
+    <li>Without a battery, unplugging the clock brings back the original settings and loses the time.</li>
+  </ul>
+  <h3>Back to the original settings</h3>
+  <ol>
+    <li>Hold <span class="key">SET</span> and <span class="key">UP</span> together for 3 seconds: every segment lights and the buzzer sounds.</li>
+    <li>Release: all settings are back to those of the "At first" column of section 6, with 1 alarm at 8:00. The time becomes 1 January 2019, 7:59:50, so the alarm rings 10 seconds later: a quick test of the buzzer. Then set the time.</li>
+  </ol>
+</div>
+<div class="fr">
+  <ul>
+    <li>L'horloge est alimentée par USB (5 V). Débranchée, l'afficheur s'éteint, mais sa <b>pile CR1220</b> garde l'heure et tous les réglages. La pile n'est pas rechargeable : remplacez-la quand l'horloge oublie l'heure une fois débranchée.</li>
+    <li>Sans pile, débrancher l'horloge ramène les réglages d'origine et fait perdre l'heure.</li>
+  </ul>
+  <h3>Revenir aux réglages d'origine</h3>
+  <ol>
+    <li>Maintenez <span class="key">SET</span> et <span class="key">UP</span> ensemble pendant 3 secondes : tous les segments s'allument et le buzzer sonne.</li>
+    <li>Relâchez : tous les réglages reviennent à ceux de la colonne « D'origine » de la section 6, avec 1 alarme à 8 h 00. L'heure devient le 1er janvier 2019, 7:59:50 : l'alarme sonne donc 10 secondes plus tard, un test rapide du buzzer. Réglez ensuite l'heure.</li>
+  </ol>
+</div>
+<div class="row">
+  <figure><span class="clk" data-d="8888" data-dp="pcdo"></span><figcaption><span class="en">Holding both: everything lights</span><span class="fr">Appui long sur les deux : tout s'allume</span></figcaption></figure>
+</div>
+
+<!-- ============================== 11 MESSAGES ============================== -->
+<h2 id="messages">11. <span class="en">Messages and problems</span><span class="fr">Messages et problèmes</span></h2>
+<dl class="msgs">
+  <dt class="sm"><span class="clk" data-d="oFF "></span></dt><dd><span class="en">The alarm shown is off, or the snooze was cancelled.</span><span class="fr">L'alarme affichée est désactivée, ou la répétition a été annulée.</span></dd>
+  <dt class="sm"><span class="clk" data-d="A1  "></span></dt><dd><span class="en">Alarm number 1 (2, 3 …), shown before its time when there are several alarms.</span><span class="fr">Alarme numéro 1 (2, 3 …), affiché avant son heure quand il y a plusieurs alarmes.</span></dd>
+  <dt class="sm"><span class="clk" data-d=" rEC"></span></dt><dd><span class="en">Receiving settings from the web page.</span><span class="fr">Réception de réglages depuis la page web.</span></dd>
+  <dt class="sm"><span class="clk" data-d="donE"></span></dt><dd><span class="en">Settings received and applied.</span><span class="fr">Réglages reçus et appliqués.</span></dd>
+  <dt class="sm"><span class="clk" data-d=" Err"></span></dt><dd><span class="en">Not received correctly: nothing was changed. Keep the page sending, or try the Slow speed.</span><span class="fr">Mal reçu : rien n'a changé. Laissez la page renvoyer, ou essayez la vitesse Lente.</span></dd>
+</dl>
+<table>
+  <tr><th><span class="en">Problem</span><span class="fr">Problème</span></th><th><span class="en">What to do</span><span class="fr">Que faire</span></th></tr>
+  <tr><td><span class="en">The time is wrong after unplugging</span><span class="fr">L'heure est fausse après un débranchement</span></td><td><span class="en">Replace the CR1220 battery, then set the time.</span><span class="fr">Remplacez la pile CR1220, puis réglez l'heure.</span></td></tr>
+  <tr><td><span class="en">The display is too bright at night</span><span class="fr">L'afficheur est trop lumineux la nuit</span></td><td><span class="en">Check that automatic brightness is on (option 6), and that no lamp shines on the clock's light sensor.</span><span class="fr">Vérifiez que la luminosité automatique est activée (option 6), et qu'aucune lampe n'éclaire le capteur de lumière.</span></td></tr>
+  <tr><td><span class="en">The temperature reads too high</span><span class="fr">La température affichée est trop haute</span></td><td><span class="en">The clock warms itself a little: lower it with option 8.</span><span class="fr">L'horloge se réchauffe un peu elle-même : baissez-la avec l'option 8.</span></td></tr>
+  <tr><td><span class="en">The alarm did not ring on Saturday</span><span class="fr">L'alarme n'a pas sonné le samedi</span></td><td><span class="en">Option 5 is <span class="code">--</span> (Monday to Friday): set it to <span class="code">oN</span>.</span><span class="fr">L'option 5 est sur <span class="code">--</span> (lundi au vendredi) : mettez-la sur <span class="code">oN</span>.</span></td></tr>
+  <tr><td><span class="en">The clock gains or loses time</span><span class="fr">L'horloge avance ou retarde</span></td><td><span class="en">Adjust the time correction (section 9).</span><span class="fr">Ajustez la correction de l'heure (section 9).</span></td></tr>
+  <tr><td><span class="en">The hour is off by one</span><span class="fr">L'heure est décalée d'une heure</span></td><td><span class="en">Check the summer time schedule (option 15), then set the time as it is now.</span><span class="fr">Vérifiez le calendrier d'heure d'été (option 15), puis réglez l'heure telle qu'elle est maintenant.</span></td></tr>
+  <tr><td><span class="en">No hourly beep</span><span class="fr">Pas de bip horaire</span></td><td><span class="en">Options 2–3 have the same hour twice, or the hour is outside them.</span><span class="fr">Les options 2–3 ont deux fois la même heure, ou l'heure est en dehors de la plage.</span></td></tr>
+</table>
+
+<!-- ============================== 12 QUICK ============================== -->
+<h2 id="quick" class="page">12. <span class="en">Quick reference</span><span class="fr">Aide-mémoire</span></h2>
+<table class="keep">
+  <tr><th><span class="en">When</span><span class="fr">Quand</span></th><th><span class="en">Tap</span><span class="fr">Appui bref</span> <span class="key">SET</span></th><th><span class="en">Tap</span><span class="fr">Appui bref</span> <span class="key">UP</span></th><th><span class="en">Hold</span><span class="fr">Appui long</span> <span class="key">SET</span></th><th><span class="en">Hold</span><span class="fr">Appui long</span> <span class="key">UP</span></th><th><span class="en">Both</span><span class="fr">Les deux</span></th></tr>
+  <tr><td><b class="en">Time shown</b><b class="fr">Heure affichée</b></td><td><span class="en">date, weekday, temperature</span><span class="fr">date, jour, température</span></td><td><span class="en">show alarm</span><span class="fr">voir l'alarme</span></td><td><span class="en">set the time</span><span class="fr">régler l'heure</span></td><td><span class="en">set alarm 1</span><span class="fr">régler l'alarme 1</span></td><td><span class="en">options</span><span class="fr">options</span></td></tr>
+  <tr><td><b class="en">Alarm shown</b><b class="fr">Alarme affichée</b></td><td><span class="en">next alarm, or back</span><span class="fr">alarme suivante, ou retour</span></td><td><span class="en">on / off</span><span class="fr">active / désactivée</span></td><td><span class="en">set the time</span><span class="fr">régler l'heure</span></td><td><span class="en">set this alarm</span><span class="fr">régler cette alarme</span></td><td><span class="en">options</span><span class="fr">options</span></td></tr>
+  <tr><td><b class="en">Setting</b><b class="fr">En réglage</b></td><td><span class="en">next step</span><span class="fr">étape suivante</span></td><td><span class="en">change (hold: fast)</span><span class="fr">changer (long : vite)</span></td><td><span class="en">save and leave</span><span class="fr">enregistrer et sortir</span></td><td></td><td></td></tr>
+  <tr><td><b class="en">Ringing</b><b class="fr">Sonnerie</b></td><td><span class="en">off</span><span class="fr">arrêt</span></td><td><span class="en">snooze 9 min</span><span class="fr">répétition 9 min</span></td><td></td><td></td><td></td></tr>
+  <tr><td><b class="en">Snoozing</b><b class="fr">En répétition</b></td><td><span class="en">cancel snooze</span><span class="fr">annuler la répétition</span></td><td><span class="en">show alarm</span><span class="fr">voir l'alarme</span></td><td><span class="en">set the time</span><span class="fr">régler l'heure</span></td><td><span class="en">set alarm</span><span class="fr">régler l'alarme</span></td><td><span class="en">options</span><span class="fr">options</span></td></tr>
+</table>
+<p><span class="en"><b>Hold both 3 seconds</b>: back to the original settings. Settings close by themselves after 15 seconds, quick looks after 4 seconds.</span>
+  <span class="fr"><b>Appui long sur les deux pendant 3 secondes</b> : retour aux réglages d'origine. Les réglages se ferment d'eux-mêmes après 15 secondes, les coups d'œil après 4 secondes.</span></p>
+<h3><span class="en">Options in order</span><span class="fr">Options dans l'ordre</span></h3>
+<p class="small"><span class="en">1 24H/12H · 2–3 hourly beep · 4 number of alarms · 5 alarm days · 6 automatic brightness · 7 brightness · 8 temperature calibration · 9 °C/°F · 10 colours (7-colour display) · 11 melody · 12–13 time correction · 14 T0 · 15 summer time · 16 display</span>
+  <span class="fr">1 24H/12H · 2–3 bip horaire · 4 nombre d'alarmes · 5 jours des alarmes · 6 luminosité automatique · 7 luminosité · 8 étalonnage de la température · 9 °C/°F · 10 couleurs (afficheur 7 couleurs) · 11 mélodie · 12–13 correction de l'heure · 14 T0 · 15 heure d'été · 16 affichage</span></p>
+</main>
+
+<script>
+'use strict';
+/* Simulated display: the segment patterns of the firmware (src/draw.h): bit 0 = a (top) ... bit 6 = g (middle) */
+const GLYPH = { '0': 0x3F, '1': 0x06, '2': 0x5B, '3': 0x4F, '4': 0x66, '5': 0x6D, '6': 0x7D, '7': 0x07, '8': 0x7F, '9': 0x6F,
+  ' ': 0, '-': 0x40, A: 0x77, b: 0x7C, C: 0x39, d: 0x5E, E: 0x79, F: 0x71, G: 0x3D, H: 0x76, I: 0x06, L: 0x38, N: 0x37,
+  n: 0x37, o: 0x5C, P: 0x73, r: 0x50, S: 0x6D, t: 0x78, U: 0x3E, Z: 0x5B };
+const NS = 'http://www.w3.org/2000/svg';
+const X = [22, 82, 162, 222], TOP = 16, W = 40, HALF = 38, T = 9;
+const RGB = ['#ff3b30', '#34c759', '#3d8bff', '#ffd60a'];
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function hseg(x, y) {            // a horizontal bar from x to x + W, centred on y
+  const g = 2, h = T / 2;
+  return `${x + g},${y} ${x + g + h},${y - h} ${x + W - g - h},${y - h} ${x + W - g},${y} ${x + W - g - h},${y + h} ${x + g + h},${y + h}`;
+}
+function vseg(x, y) {            // a vertical bar from y to y + HALF, centred on x
+  const g = 2, h = T / 2;
+  return `${x},${y + g} ${x + h},${y + g + h} ${x + h},${y + HALF - g - h} ${x},${y + HALF - g} ${x - h},${y + HALF - g - h} ${x - h},${y + g + h}`;
+}
+
+/* data-d: four characters; data-dp: p = PM dot, c = colon, d = centre dash, o = degree dot;
+   data-bl: the digits (0-3) that blink; data-rgb: a different colour per digit */
+function draw(span) {
+  const d = (span.dataset.d || '').padEnd(4).slice(0, 4), dp = span.dataset.dp || '', bl = span.dataset.bl || '';
+  const svg = el('svg', { viewBox: '0 0 290 118', class: 'clk', role: 'img', 'aria-label': 'Display: ' + d.trim() }, span);
+  el('rect', { x: 0, y: 0, width: 290, height: 118, rx: 12, fill: 'var(--case)' }, svg);
+  const g = el('g', { transform: 'skewX(-6) translate(8 0)' }, svg);
+  for (let i = 0; i < 4; i++) {
+    const bits = GLYPH[d[i]] ?? 0, x = X[i], blink = bl.includes(String(i));
+    const parts = [hseg(x, TOP), vseg(x + W, TOP), vseg(x + W, TOP + HALF), hseg(x, TOP + 2 * HALF), vseg(x, TOP + HALF), vseg(x, TOP), hseg(x, TOP + HALF)];
+    parts.forEach((pts, k) => {
+      const on = bits >> k & 1;
+      const p = el('polygon', { points: pts, class: on ? 'on' + (blink ? ' bl' : '') : 'off' }, g);
+      if (on && span.dataset.rgb) p.style.fill = RGB[i];
+    });
+    if (blink) el('rect', { x: x - 2, y: 108, width: W + 4, height: 5, rx: 2, class: 'mk' }, svg);
+  }
+  const mark = (on, shape) => { shape.setAttribute('class', on ? 'on' : 'off'); };
+  mark(dp.includes('p'), el('circle', { cx: 11, cy: 20, r: 4 }, g));                  // PM
+  mark(dp.includes('c'), el('circle', { cx: 144, cy: 38, r: 4.5 }, g));               // colon
+  mark(dp.includes('c'), el('circle', { cx: 144, cy: 74, r: 4.5 }, g));
+  mark(dp.includes('d'), el('rect', { x: 136, y: 53, width: 16, height: 6, rx: 2 }, g));   // centre dash
+  mark(dp.includes('o'), el('circle', { cx: 213, cy: 20, r: 4 }, g));                 // degree
+}
+
+/* Rule dates in the summer time table, in the page's language */
+const RULE = {
+  en: { 'last-sun-mar': 'last Sunday in March', 'last-sun-oct': 'last Sunday in October', '2nd-sun-mar': 'second Sunday in March',
+    '1st-sun-nov': 'first Sunday in November', '1st-sun-oct': 'first Sunday in October', '1st-sun-apr': 'first Sunday in April',
+    'last-sun-sep': 'last Sunday in September', 'sun-from-2-sep': 'first Sunday from 2 September', 'sun-from-2-apr': 'first Sunday from 2 April',
+    'fri-before-last-sun-mar': 'Friday before the last Sunday in March', 'last-fri-apr': 'last Friday in April', 'last-thu-oct': 'last Thursday in October' },
+  fr: { 'last-sun-mar': 'dernier dimanche de mars', 'last-sun-oct': 'dernier dimanche d\u2019octobre', '2nd-sun-mar': 'deuxième dimanche de mars',
+    '1st-sun-nov': 'premier dimanche de novembre', '1st-sun-oct': 'premier dimanche d\u2019octobre', '1st-sun-apr': 'premier dimanche d\u2019avril',
+    'last-sun-sep': 'dernier dimanche de septembre', 'sun-from-2-sep': 'premier dimanche à partir du 2 septembre', 'sun-from-2-apr': 'premier dimanche à partir du 2 avril',
+    'fri-before-last-sun-mar': 'vendredi avant le dernier dimanche de mars', 'last-fri-apr': 'dernier vendredi d\u2019avril', 'last-thu-oct': 'dernier jeudi d\u2019octobre' } };
+for (const td of document.querySelectorAll('td.x')) td.dataset.h = td.textContent;
+
+function language(lang) {
+  document.documentElement.lang = lang;
+  $('bEn').setAttribute('aria-pressed', lang === 'en');
+  $('bFr').setAttribute('aria-pressed', lang === 'fr');
+  for (const td of document.querySelectorAll('td.x'))
+    td.textContent = RULE[lang][td.dataset.r] + ', ' + (lang === 'fr' ? td.dataset.h.replace(':', ' h ').replace(' h 00', ' h') : td.dataset.h);
+}
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.clk').forEach(draw);
+$('bEn').onclick = () => language('en');
+$('bFr').onclick = () => language('fr');
+$('bPrint').onclick = () => print();
+/* The browser's preferred language if there is a translation for it, else English. #en or #fr in the address overrides it. */
+const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+language(/^#(en|fr)$/.test(location.hash) ? location.hash.slice(1) : /^fr\b/i.test(preferred) ? 'fr' : 'en');
+</script>
+</body>
+</html>

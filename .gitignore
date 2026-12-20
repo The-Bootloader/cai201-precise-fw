@@ -1,0 +1,6 @@
+toolchain/
+build/
+docs/ref/
+__pycache__/
+# Third-party documents (copyrighted, not ours to publish): tools/setup.sh fetches the reference PDFs
+*.pdf

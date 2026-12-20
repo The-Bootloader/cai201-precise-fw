@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystal curve from drift logs</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#fff,#191c22);--ink:light-dark(#15181d,#eceef2);--dim:light-dark(#5a616d,#9aa2b0);--line:light-dark(#d5d9e0,#303541);--go:light-dark(#c1121f,#e5383b);--case:#0b0c0f;
+  --grid:light-dark(#e7e7e7,#303030);--axis:light-dark(#c2c2c2,#474747);--band:light-dark(#eceef1,#262a31);--band2:light-dark(#f6f7f9,#1f2228);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+  --s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
+  --good:light-dark(#006c10,#53c556);--bad:#dc3c3d;--warn:#fbb315}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--case);color:#eceef2;padding:28px 16px 24px;text-align:center}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px;font-weight:650}
+header p{margin:0 auto;max-width:40em;color:#a9b0bd}
+main{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;padding:16px}
+h2{margin:0 0 4px;font-size:19px;font-weight:600}
+h3{margin:18px 0 2px;font-size:16px;font-weight:600}
+p{margin:6px 0}
+.dim,.note{color:var(--dim);font-size:14px}
+button,.file{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);cursor:pointer;padding:0 18px;background:var(--bg);color:inherit;display:inline-flex;align-items:center}
+.file{background:var(--go);color:#fff;border:0}
+.file input{display:none}
+input[type=number]{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:7em}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
+#drop{border:2px dashed var(--line);border-radius:12px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#drop.over{border-color:var(--go)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:8px 0;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--dim)}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.x{border:0;background:none;min-height:32px;padding:0 8px;color:var(--dim)}
+.hero{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;margin:10px 0}
+.hero div{display:flex;flex-direction:column}
+.hero b{font-size:34px;font-weight:650;line-height:1.1}
+.hero span{color:var(--dim);font-size:14px}
+.hero b+span{font-size:13px}
+.verdict{font-weight:600;padding:8px 12px;border-radius:8px;border-left:4px solid;background:var(--bg);margin:8px 0}
+.verdict.good{border-color:var(--good)}
+.verdict.bad{border-color:var(--bad)}
+.verdict.warn{border-color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--dim);margin:6px 0}
+.chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart text{fill:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.chart .grid{stroke:var(--grid);stroke-width:1}
+.chart .axis{stroke:var(--axis);stroke-width:1}
+.chart .ref{stroke:var(--dim);stroke-width:1.5;stroke-dasharray:6 4}
+.chart .hair{stroke:var(--dim);stroke-width:1}
+.chart text.lbl{fill:var(--ink);font-size:12px}
+.chart text.title{fill:var(--dim);font-size:12px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.4}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px #0003;max-width:320px;font-variant-numeric:tabular-nums}
+#tip div{white-space:nowrap}
+#tip b{font-weight:600}
+.example{background:var(--warn);color:#0b0b0b;border-radius:8px;padding:8px 12px;font-weight:600;margin:10px 0 0}
+details summary{cursor:pointer;color:var(--dim);font-size:14px;padding:4px 0}
+@media (forced-colors:active){.key{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Crystal curve from drift logs</h1>
+  <p>The same calculation as <code>make t0</code>, with charts. Load two or more logs of <code>make drift</code>, recorded at
+    different temperatures. The files stay on this computer.</p>
+</header>
+<main>
+  <section>
+    <h2>Logs</h2>
+    <div id="drop">
+      <label class="file">Choose logs …<input type="file" id="files" accept=".csv,text/csv" multiple></label>
+      <span class="dim">or drop CSV files here. A whole day each, average temperatures 5 °C or more apart; three give the full curve.</span>
+    </div>
+    <div class="scroll"><table id="logTable" hidden><thead><tr><th>Log</th><th>Reports</th><th>Length</th><th>Temperature</th><th>Range</th><th>Drift s/day</th><th>ppm</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="controls">
+      <label>Computer's time right to <input type="number" id="pcError" value="10" min="0.1" max="1000" step="any"> ms</label>
+      <button type="button" id="example">Try with made-up logs</button>
+      <button type="button" id="clear">Remove all</button>
+    </div>
+    <p class="note">The time error is <code>PC_ERROR</code> of <code>make t0</code>, in ms: it only changes the uncertainties.</p>
+    <p id="exampleNote" class="example" hidden>⚠ Made-up example data (simulated): not from your clock. Crystal: T0 25 °C, F0 −0.30 s per day, K 0.034 ppm/°C².</p>
+    <p id="msg" class="note"></p>
+  </section>
+
+  <section id="resultBox" hidden>
+    <h2>Result</h2>
+    <div class="hero">
+      <div><span>T0</span><b id="hT0"></b><span id="hT0sub"></span></div>
+      <div><span>Correction</span><b id="hCorr"></b><span>&nbsp;</span></div>
+      <div><span>left at the logs' temperatures</span><b id="hLeft"></b><span>with the fit</span></div>
+      <div><span>at most, 10–35 °C</span><b id="hWorst"></b><span>at the edges (95 %)</span></div>
+    </div>
+    <div id="verdict" class="verdict"></div>
+    <p class="note">Set both in the clock's options menu (correction first, then T0), or send them with <code>clock.html</code>.</p>
+  </section>
+
+  <section id="measBox" hidden>
+    <h2>Measurements</h2>
+    <p class="note">The clock's time minus the computer's, from the start of each log, with the nightly corrections taken out. The slope of the fitted line is the drift: 1 ms per hour is 0.024 s per day. Dashed: its 95 % range. Grey lines: a new starting point after the clock was set.</p>
+    <div class="legend" id="logLegend"></div>
+    <h3>Clock minus computer (ms)</h3>
+    <div id="cDiff"></div>
+    <h3>Temperature at the sensor (°C)</h3>
+    <div id="cTemp"></div>
+  </section>
+
+  <section id="curveBox" hidden>
+    <h2>Crystal curve</h2>
+    <p class="note" id="curveText"></p>
+    <div class="legend" id="curveLegend"></div>
+    <div id="cCurve"></div>
+    <details><summary>Table</summary><div class="scroll"><table id="curveTable"></table></div></details>
+  </section>
+
+  <section id="betaBox" hidden>
+    <h2>Sanity check: β</h2>
+    <p class="note">β = (f₁ − f₂) / (f₀ [(T₁ − T₀)² − (T₂ − T₀)²]) is the curve's steepness, −K. A tuning fork crystal has −0.03 to −0.04 ppm/°C².
+      Far outside, one of the logs is probably wrong: thermal lag (start each log an hour after moving the clock), a log too short, or another clock.</p>
+    <div id="betaMsg" class="verdict"></div>
+    <div id="cBeta"></div>
+    <h3>β from each pair of logs, with the T0 found</h3>
+    <p class="note">The formula above, the temperature's variance within each log included. With three logs all pairs agree with the fit; with more they scatter around it.</p>
+    <div class="scroll"><table id="pairTable"></table></div>
+  </section>
+
+  <section id="sceneBox" hidden>
+    <h2>Expected drift with each setting</h2>
+    <p class="note">If the average temperature stays at T. + = fast. “Only T0”: compensation on, correction 0; “only correction”: T0 off. Both: the values to set.</p>
+    <div class="legend" id="sceneLegend"></div>
+    <div id="cScene"></div>
+    <div class="scroll"><table id="sceneTable"></table></div>
+    <p class="note">Last column: the correction to set instead, without T0, if the clock stays at T. 1 s per day = 11.57 ppm = 30 s per month.</p>
+    <h3>How sure: drift with both set, at the edges</h3>
+    <p class="note">The logs allow a range for each of F0, T0 and K (95 %). Each column is a crystal at one end of one range: for an edge of
+      T0, F0 is fitted to the logs again; for an edge of K, T0 and F0 are. The shaded bands in the charts span these crystals.</p>
+    <div class="scroll"><table id="edgeTable"></table></div>
+  </section>
+
+  <section id="textBox" hidden>
+    <h2>Same output as make t0</h2>
+    <button type="button" id="copy">Copy</button>
+    <pre id="text"></pre>
+  </section>
+</main>
+<div id="tip" hidden></div>
+
+<script id="core">
+'use strict';
+/* The calculation of tools/drift.py (make t0), line by line, so that the text is the same.
+   test/t0_page_test.py checks that. Change both together. */
+const DAY = 86400, PPM = 1e6 / DAY, CURVE = 0.034 / PPM, CURVE_ERROR = 0.15;
+const BETA = [0.030, 0.040], BETA_FAR = 0.005, JUMP = 0.05, SCATTER = 0.003;
+
+class Stop extends Error {}
+
+/* Python's "%.Nf": the exact value of the number, ties to even */
+function fixed(x, p) {
+  const neg = x < 0 || Object.is(x, -0);
+  const [ip, fp = ''] = Math.abs(x).toFixed(p + 25).split('.');
+  let n = BigInt(ip + fp.slice(0, p));
+  const rest = fp.slice(p);
+  if (rest[0] > '5' || (rest[0] === '5' && (/[1-9]/.test(rest.slice(1)) || n % 2n === 1n))) n++;
+  let s = n.toString().padStart(p + 1, '0');
+  if (p) s = s.slice(0, -p) + '.' + s.slice(-p);
+  return (neg ? '-' : '') + s;
+}
+const pyRound = (x, p = 0) => Number(fixed(x, p)) + 0;
+
+/* Python's % formatting, for what drift.py uses: flags - + 0, width, precision, d f s */
+function fmt(f, ...a) {
+  let i = 0;
+  return f.replace(/%([-+0]*)(\d*)(?:\.(\d+))?([dfs%])/g, (m, flags, w, p, c) => {
+    if (c === '%') return '%';
+    const v = a[i++];
+    let s;
+    if (c === 's') s = String(v);
+    else {
+      s = c === 'd' ? String(Math.trunc(v) + 0) : fixed(v, p === undefined ? 6 : +p);
+      if (flags.includes('+') && s[0] !== '-') s = '+' + s;
+    }
+    w = +w || 0;
+    if (s.length < w) {
+      if (flags.includes('-')) s = s.padEnd(w);
+      else if (flags.includes('0') && c !== 's') {
+        const sign = /^[-+]/.test(s) ? s[0] : '';
+        s = sign + s.slice(sign.length).padStart(w - sign.length, '0');
+      } else s = s.padStart(w);
+    }
+    return s;
+  });
+}
+
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+function spanText(s) {
+  s = Math.trunc(s);
+  return s >= 86400 ? fmt('%d d %02d:%02d', Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60)
+    : fmt('%d:%02d:%02d', Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60);
+}
+
+function uncertainty(noise, sxx, alike, span, pcError) {
+  const scatter = 2 * Math.sqrt(noise / sxx * (1 + alike) / (1 - alike));
+  return Math.hypot(scatter, 2 * pcError / span) * DAY;
+}
+
+class Section {
+  constructor() {
+    this.n = 0; this.origin = null; this.recent = [];
+    this.t = this.d = this.tt = this.td = this.dd = 0;
+    this.step_tt = this.step_td = this.step_dd = 0;
+  }
+  add(pc, diff) {
+    if (!this.n) this.origin = [pc, diff];
+    else {
+      const last = this.recent[this.recent.length - 1];
+      const dt = pc - last[0], dd = diff - last[1];
+      this.step_tt += dt * dt; this.step_td += dt * dd; this.step_dd += dd * dd;
+    }
+    const t = pc - this.origin[0], d = diff - this.origin[1];
+    this.n += 1;
+    this.t += t; this.d += d; this.tt += t * t; this.td += t * d; this.dd += d * d;
+    this.recent = this.recent.slice(-4).concat([[pc, diff]]);
+  }
+}
+
+class Drift {
+  constructor(pcError = 0.010) {
+    this.pcError = pcError;
+    this.sections = [new Section()];
+    this.shift = 0;
+    this.lastDone = this.began = null;
+    this.lastPc = 0;
+    this.pending = null;
+    this.dropped = 0;
+    this.rate = this.error = null;
+    this.span = 0;
+    this.trace = [];                    // for the charts: [computer time, difference, section]
+  }
+  _keep(section, pc, diff) {
+    section.add(pc, diff);
+    this.trace.push([pc, diff, this.sections.length - 1]);
+  }
+  add(pc, clock, corr = 0, done = null, up = null) {
+    const diff = clock - pc;
+    let note = '';
+    if (done !== null) {
+      if (this.began !== null && up !== null && pc - up > this.began + 60 + 0.01 * (pc - this.lastPc)) {
+        this.lastDone = 0;
+        note = 'clock restarted';
+      }
+      const step = this.lastDone !== null ? done - this.lastDone : 0;
+      this.lastDone = done; this.lastPc = pc;
+      this.began = up !== null ? pc - up : null;
+      if (Math.abs(step) > 0.001) {
+        this.shift += step;
+        note = fmt('nightly correction %+.2f s', step);
+      }
+    }
+    let section = this.sections[this.sections.length - 1];
+    if (!section.n) {
+      this._keep(section, pc, diff - this.shift);
+      return note;
+    }
+    const jump = diff - this.shift - this._expected(pc);
+    const limit = JUMP + (pc - section.recent[section.recent.length - 1][0]) / DAY * (this.error ? Math.min(this.error, 10) : 10);
+    if (Math.abs(jump) > limit) {
+      if (this.pending === null || Math.abs(this.pending - jump) > limit) {
+        if (this.pending !== null) this.dropped += 1;
+        this.pending = jump;
+        return note;
+      }
+      const second = pyRound(clock) % 86400;
+      if (done === null && corr && Math.abs(jump - corr) < JUMP && 3 * 3600 + 30 <= second && second < 3 * 3600 + 90) {
+        this.shift += corr;
+        note = fmt('nightly correction %+.2f s', corr);
+      } else {
+        section = new Section();
+        this.sections.push(section);
+        note = fmt('time changed by %+.2f s', jump);
+      }
+    } else if (this.pending !== null) this.dropped += 1;
+    this.pending = null;
+    this._keep(section, pc, diff - this.shift);
+    this._fit();
+    return note;
+  }
+  _expected(pc) {
+    const last = this.sections[this.sections.length - 1].recent;
+    const recent = last.map(x => x[1]).sort((a, b) => a - b);
+    const t = last[Math.floor(last.length / 2)][0];
+    const rate = this.rate !== null && this.error < 10 ? this.rate : 0;
+    return recent[Math.floor(recent.length / 2)] + rate * (pc - t) / DAY;
+  }
+  _fit() {
+    let sxx = 0, sxy = 0, syy = 0, squares = 0, steps = 0, n = 0, parts = 0;
+    for (const s of this.sections) {
+      if (s.n < 2) continue;
+      sxx += s.tt - s.t * s.t / s.n;
+      sxy += s.td - s.t * s.d / s.n;
+      syy += s.dd - s.d * s.d / s.n;
+      squares += (s.recent[s.recent.length - 1][0] - s.origin[0]) ** 2;
+      n += s.n; parts += 1;
+    }
+    this.span = Math.sqrt(squares);
+    const free = n - parts - 1;
+    if (free < 3 || !sxx) return;
+    const rate = sxy / sxx;
+    const total = Math.max(syy - rate * sxy, 1e-9);
+    for (const s of this.sections) steps += s.step_dd - 2 * rate * s.step_td + rate * rate * s.step_tt;
+    const alike = Math.min(Math.max(1 - steps / (2 * total), 0), 0.99);
+    this.rate = rate * DAY;
+    this.error = uncertainty(Math.max(total / free, SCATTER ** 2), sxx, alike, this.span, this.pcError);
+  }
+}
+
+function degrees(adc) {
+  if (!(0 < adc && adc < 1023)) return null;
+  return 1 / (1 / 298.15 + Math.log(adc / (1023 - adc)) / 3950) - 273.15;
+}
+
+class Temperature {
+  constructor() { this.n = 0; this.sum = 0; this.squares = 0; this.low = 1e9; this.high = -1e9; }
+  add(t) {
+    if (t === null) return;
+    this.n += 1; this.sum += t; this.squares += t * t;
+    this.low = Math.min(this.low, t); this.high = Math.max(this.high, t);
+  }
+}
+
+function num(v) {
+  if (v === undefined || v === null) throw new TypeError();
+  const t = v.trim();
+  if (t === '' || isNaN(Number(t))) throw new TypeError();
+  return Number(t);
+}
+
+/* load() of drift.py, from the text of a log. Also returns the temperatures for the charts. */
+function loadLog(name, text, d, temps) {
+  const lines = text.split(/\r\n|\n|\r/);
+  const fields = lines[0] ? lines[0].split(',') : [];
+  if (!['computer', 'clock', 'correction'].every(f => fields.includes(f))) throw new Stop(name + ' is not a log of this script');
+  let corr = null, seen = 0;
+  const series = [];
+  for (const line of lines.slice(1)) {
+    if (line === '') continue;
+    const cells = line.split(','), r = {};
+    fields.forEach((f, i) => { r[f] = i < cells.length ? cells[i] : null; });
+    let pc, clock, done, up, adc;
+    try {
+      pc = num(r.computer); clock = num(r.clock);
+      corr = r.correction ? num(r.correction) : null;
+      [done, up, adc] = ['done', 'up', 'adc'].map(k => r[k] ? num(r[k]) : null);
+    } catch (e) { continue; }
+    d.add(pc, clock, corr || 0, done, up);
+    const t = adc ? degrees(adc) : null;
+    temps.add(t);
+    if (t !== null) series.push([pc, t]);
+    seen += 1;
+  }
+  return { corr, seen, series };
+}
+
+function turnover(points, curve = CURVE) {
+  const w = points.map(p => 1 / p[3] ** 2);
+  const y = points.map(([t, v, g]) => g + curve * (t * t + v));
+  const total = sum(w);
+  const mt = sum(w.map((a, i) => a * points[i][0])) / total;
+  const my = sum(w.map((a, i) => a * y[i])) / total;
+  const spread = sum(w.map((a, i) => a * (points[i][0] - mt) ** 2));
+  const slope = sum(w.map((a, i) => a * (points[i][0] - mt) * (y[i] - my))) / spread;
+  const t0 = slope / (2 * curve);
+  return [t0, 1 / Math.sqrt(spread) / (2 * curve), my - slope * mt + curve * t0 * t0];
+}
+
+function fullCurve(points) {
+  const m = sum(points.map(p => p[0])) / points.length;
+  const rows = points.map(([t, v, g, e]) => [[1, t - m, (t - m) ** 2 + v], g, 1 / e ** 2]);
+  const r3 = [0, 1, 2];
+  const n = r3.map(i => r3.map(j => sum(rows.map(([x, , w]) => w * x[i] * x[j]))));
+  const y = r3.map(i => sum(rows.map(([x, g, w]) => w * x[i] * g)));
+  const minor = (i, j) => {
+    const [[p, q], [r, s]] = r3.filter(k => k !== i).map(k => r3.filter(l => l !== j).map(l => n[k][l]));
+    return (p * s - q * r) * (-1) ** (i + j);
+  };
+  const det = sum(r3.map(j => n[0][j] * minor(0, j)));
+  if (det <= 1e-9 * n[0][0] * n[1][1] * n[2][2]) return null;
+  const cov = r3.map(i => r3.map(j => minor(i, j) / det));
+  const [a, b, c] = r3.map(i => sum(r3.map(j => cov[i][j] * y[j])));
+  if (c >= 0) return null;
+  const error = (...k) => Math.sqrt(Math.max(sum(r3.flatMap(i => r3.map(j => k[i] * k[j] * cov[i][j]))), 0));
+  const h = b / (2 * c);
+  return [[m - h, error(0, -1 / (2 * c), h / c)], [a - h * b / 2, error(1, -h, h * h)], [-c, error(0, 0, 1)]];
+}
+
+function checkBeta(k, error) {
+  const [low, high] = BETA;
+  const text = fmt('Sanity check: beta = %.4f ppm/C^2 (+/- %.4f), expected %.2f to %.2f: ', -k, error, -low, -high);
+  if (low <= k && k <= high) return [true, text + 'good.', 'good'];
+  if (k + error >= low && k - error <= high)
+    return [true, text + 'outside,\nbut the logs are too short or too alike in temperature to tell. Use longer ones.', 'unclear'];
+  if (low - BETA_FAR <= k && k <= high + BETA_FAR)
+    return [true, text + 'slightly outside,\nstill possible. If you can, repeat the log you trust least.', 'slightly'];
+  return [false, 'WARNING: ' + text + 'far outside.\nOne of the logs is probably wrong: the temperature changed while it ran, so that the crystal was not\n' +
+    'as warm as the sensor (thermal lag), a log is too short, or it is from another clock.\n' +
+    'Do not set the values below. Repeat the logs, each starting an hour after moving the clock.', 'far'];
+}
+
+function toSet(points) {
+  const t0 = pyRound(Math.max(15, Math.min(35, turnover(points)[0])) * 2) / 2;
+  const atT0 = points.map(([t, v, g]) => g + CURVE * ((t - t0) ** 2 + v));
+  const w = points.map(p => 1 / p[3] ** 2);
+  const corr = pyRound(Math.max(-9, Math.min(9, -sum(w.map((a, i) => a * atT0[i])) / sum(w))), 2) + 0;
+  return [t0, corr, Math.max(...atT0.map(x => Math.abs(x + corr)))];
+}
+
+function scenarios(t, best, curve, t0, setT0, corr) {
+  const alone = best - curve * (t - t0) ** 2;
+  const comp = CURVE * (t - setT0) ** 2;
+  return [alone, alone + comp, alone + corr, alone + comp + corr, Math.max(-9, Math.min(9, -alone)) + 0];
+}
+
+function scenarioTable(best, curve, t0, setT0, corr) {
+  const out = [fmt('%7s%10s%10s%11s%11s%13s', 'T', 'nothing', 'only T0', 'only corr.', 'both', 'correction'),
+    fmt('%7s%10s%10s%11s%11s%13s', '', 'set', fmt('%.1f C', setT0), fmt('%+.2f', corr), '(to set)', 'for T alone')];
+  for (let t = 10; t < 36; t += 5)
+    out.push(fmt('%5d C  %+8.2f  %+8.2f  %+9.2f  %+9.2f  %+11.2f', t, ...scenarios(t, best, curve, t0, setT0, corr)));
+  return out;
+}
+
+function showCurve(points, print) {
+  const ts = points.map(p => p[0]);
+  const apart = Math.max(...ts) - Math.min(...ts);
+  if (apart < 1) throw new Stop(fmt('\nThe average temperatures are only %.1f C apart: too little to calculate T0.', apart));
+  print('\nCurve: drift = F0 - K x (T - T0)^2');
+  let [t0, error, best] = turnover(points);
+  const usual = { t0, best };
+  const other = [1 - CURVE_ERROR, 1 + CURVE_ERROR].map(k => turnover(points, CURVE * k)[0]);
+  error = Math.hypot(error, Math.max(...other.map(x => Math.abs(x - t0))));
+  usual.error = error;
+  let curve = CURVE, curveError = CURVE * CURVE_ERROR, measured = false, good = true, beta = null;
+  const full = points.length > 2 ? fullCurve(points) : null;
+  if (full) {
+    const [[ft0, ft0Error], [f0, f0Error], [k, kError]] = full;
+    print(fmt('All three measured:  T0 = %.1f C (+/- %.1f), F0 = %+.3f s per day (+/- %.3f),\n' +
+      '                     K = %.4f ppm/C^2 (+/- %.4f; usual: 0.034 +/- %.3f)',
+      ft0, ft0Error, f0, f0Error, k * PPM, kError * PPM, CURVE * CURVE_ERROR * PPM));
+    measured = kError <= CURVE_ERROR * CURVE && checkBeta(k * PPM, kError * PPM)[0];
+    if (measured) [t0, error, best, curve, curveError] = [ft0, ft0Error, f0, k, kError];
+    const check = checkBeta(k * PPM, kError * PPM);
+    good = check[0];
+    print(check[1]);
+    beta = { value: -k * PPM, error: kError * PPM, level: check[2], text: check[1], t0: ft0, f0, k };
+  } else if (points.length > 2) {
+    good = false;
+    print('WARNING: these logs do not show the curve: their temperatures are too alike, or one of them is wrong\n' +
+      '(thermal lag, too short, another clock). Do not set the values below.');
+  }
+  if (!measured) {
+    print(fmt('With the usual K:    T0 = %.1f C (+/- %.1f), F0 = %+.3f s per day, K = 0.034 ppm/C^2 (assumed)', t0, error, best));
+    if (points.length === 2)
+      print('Two logs cannot give all three. A third one at another temperature measures K too.\n' +
+        'Sanity check: not possible with two logs. beta = -K is assumed, so it would always look right.');
+    else if (good) print('The usual K is more certain than these logs: use longer ones, or temperatures further apart.');
+  }
+  if (apart < 4 || error > 2) print('Not precise yet: use logs of a whole day, and averages at least 5 C apart.');
+  if (!(18 <= t0 && t0 <= 32)) print('Unusual T0: typical is 20 to 30 C. Check that all logs are of the same clock and long enough.');
+  const [setT0, corr, left] = toSet(points);
+  print(fmt('\n%s on the clock or the web page: T0 %.1f C, correction %+.2f s per day',
+    good ? 'To set' : 'NOT RELIABLE, do not set', setT0, corr));
+  if (points.length > 2)
+    print(fmt('The clock always uses K = 0.034, and these values fit that best to the logs:\n' +
+      'at their temperatures at most %.3f s per day (%.1f s per month) is left.', left, left * 30));
+  print('\nExpected drift in s per day (+ = fast) if the average temperature stays at T, with on the clock:');
+  for (const line of scenarioTable(best, curve, t0, setT0, corr)) print(line);
+  print('Last column: the correction to set instead, without T0, if the clock stays at T.');
+  print('\nHow sure: drift in s per day with both set, if the crystal is at an edge of what the logs allow (95 %):');
+  const crystals = edges(points, t0, error, curve, curveError);
+  for (const line of edgeTable(crystals, best, curve, t0, setT0, corr)) print(line);
+  print('For an edge of T0, F0 is fitted to the logs again; for an edge of K, T0 and F0 are.');
+  return { t0, error, best, curve, curveError, measured, good, full, beta, usual, setT0, corr, left, apart, crystals };
+}
+
+function fitF0(points, t0, curve) {
+  const w = points.map(p => 1 / p[3] ** 2);
+  return sum(points.map(([t, v, g], i) => w[i] * (g + curve * ((t - t0) ** 2 + v)))) / sum(w);
+}
+
+/* Crystals at the edges of what the logs allow: [name, T0, F0, K] */
+function edges(points, t0, error, curve, curveError) {
+  const f0 = fitF0(points, t0, curve), spread = 1 / Math.sqrt(sum(points.map(p => 1 / p[3] ** 2)));
+  const out = [f0 - spread, f0 + spread].map(f => [fmt('F0 %+.2f', f), t0, f, curve]);
+  for (const t of [t0 - error, t0 + error]) out.push([fmt('T0 %.1f', t), t, fitF0(points, t, curve), curve]);
+  for (const k of [curve - curveError, curve + curveError]) {
+    const [t, , f] = turnover(points, k);
+    out.push([fmt('K %.3f', k * PPM), t, f, k]);
+  }
+  return out;
+}
+
+/* Drift with both set at temperature t: as expected, then for each edge */
+const edgeBoth = (t, crystals, best, curve, t0, setT0, corr) => [scenarios(t, best, curve, t0, setT0, corr)[3]]
+  .concat(crystals.map(([, c, f, k]) => scenarios(t, f, k, c, setT0, corr)[3]));
+
+function edgeTable(crystals, best, curve, t0, setT0, corr) {
+  const out = [fmt('%7s%10s', 'T', 'expected') + crystals.map(c => fmt('%10s', c[0])).join('') + fmt('%15s', 'worst s/month')];
+  for (let t = 10; t < 36; t += 5) {
+    const both = edgeBoth(t, crystals, best, curve, t0, setT0, corr);
+    out.push(fmt('%5d C  %+8.2f', t, both[0]) + both.slice(1).map(b => fmt('  %+8.2f', b)).join('') +
+      fmt('%15.1f', Math.max(...both.map(Math.abs)) * 30));
+  }
+  return out;
+}
+
+/* compare() of drift.py. logs: [{name, text}]. Returns the text and what the charts need. */
+function analyse(logs, pcError) {
+  const out = [], print = s => out.push(s), result = { logs: [], points: [], curve: null, error: null };
+  try {
+    print('  temperature         drift in s per day    log');
+    for (const { name, text } of logs) {
+      const d = new Drift(pcError), temps = new Temperature();
+      const { seen, series } = loadLog(name, text, d, temps);
+      const log = { name, d, temps, series, seen };
+      result.logs.push(log);
+      if (d.rate === null || !temps.n) throw new Stop(name + ': too short, or without exact temperatures');
+      const t = temps.sum / temps.n;
+      log.point = [t, Math.max(temps.squares / temps.n - t * t, 0), d.rate, d.error];
+      result.points.push(log.point);
+      print(fmt('%5.1f C (%4.1f-%4.1f)   %+8.3f +/- %-7.3f  %s, %s', t, temps.low, temps.high, d.rate, d.error, name, spanText(d.span)));
+    }
+    if (logs.length >= 2) result.curve = showCurve(result.points, print);
+  } catch (e) {
+    if (!(e instanceof Stop)) throw e;
+    result.error = e.message.replace(/^\n/, '');
+  }
+  result.text = out.join('\n') + '\n';
+  return result;
+}
+</script>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+let logs = [], example = false, last = null;
+
+function el(tag, attrs = {}, parent = null, text = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  for (const k of kids) e.append(k);
+  return e;
+}
+const color = i => i < 8 ? `var(--s${i + 1})` : 'var(--dim)';     // never cycled: logs past eight are grey
+const minus = s => s.replace(/-/g, '−');
+const sd = (x, p = 2) => minus(fmt(`%+.${p}f`, x));
+
+/* ---- Charts ---- */
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw * 0.999);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+  return { out, step };
+}
+function nice(lo, hi, n = 5) {
+  if (hi - lo < 1e-12) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06;            // keep lines off the edges
+  lo -= pad; hi += pad;
+  const { step } = ticks(lo, hi, n);
+  return [Math.floor(lo / step + 1e-9) * step, Math.ceil(hi / step - 1e-9) * step];
+}
+const decimals = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+
+function plot(box, o) {
+  box.replaceChildren();
+  const W = Math.max(box.clientWidth, 300), H = o.height || (W < 560 ? 220 : 280);
+  const m = { l: 58, r: 18, t: 14, b: 38 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': o.label }, box);
+  const [x0, x1] = o.x, [y0, y1] = o.y;
+  const sx = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const sy = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+  const yt = ticks(y0, y1, H < 250 ? 4 : 5), xt = ticks(x0, x1, W < 560 ? 5 : 8);
+  for (const v of yt.out) {
+    el('line', { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: 'grid' }, svg);
+    el('text', { x: m.l - 8, y: sy(v) + 4, 'text-anchor': 'end' }, svg, minus((o.yFmt || (x => fmt('%.' + decimals(yt.step) + 'f', x)))(v)));
+  }
+  for (const v of xt.out)
+    el('text', { x: sx(v), y: H - m.b + 18, 'text-anchor': 'middle' }, svg, minus((o.xFmt || (x => fmt('%.' + decimals(xt.step) + 'f', x)))(v)));
+  el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'axis' }, svg);
+  el('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', class: 'title' }, svg, o.xLabel);
+  const id = 'c' + Math.random().toString(36).slice(2);
+  el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, el('clipPath', { id }, el('defs', {}, svg)));
+  const g = el('g', { 'clip-path': `url(#${id})` }, svg);
+  const inv = px => x0 + (px - m.l) / (W - m.l - m.r) * (x1 - x0);
+  return { svg, g, sx, sy, W, H, m, inv };
+}
+
+function polyline(p, pts, attrs) {
+  if (pts.length < 2) return;
+  el('path', { d: 'M' + pts.map(([x, y]) => p.sx(x).toFixed(1) + ',' + p.sy(y).toFixed(1)).join('L'), fill: 'none', 'stroke-width': 2,
+    'stroke-linejoin': 'round', ...attrs }, p.g);
+}
+
+function showTip(ev, rows) {
+  const tip = $('tip');
+  tip.replaceChildren(...rows.map(r => {
+    const d = h('div');
+    if (r.color) d.append(h('span', { class: 'key', style: 'background:' + r.color }));
+    if (r.bold) d.append(h('b', {}, r.bold), ' ');
+    d.append(r.text || '');
+    return d;
+  }));
+  tip.hidden = false;
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + ht > innerHeight - 8) y = ev.clientY - ht - 14;
+  tip.style.left = Math.max(4, x) + 'px';
+  tip.style.top = Math.max(4, y) + 'px';
+}
+const hideTip = () => { $('tip').hidden = true; };
+
+/* A vertical hairline that follows the pointer; rows(x) gives the tooltip at chart value x */
+function crosshair(p, rows) {
+  const line = el('line', { y1: p.m.t, y2: p.H - p.m.b, class: 'hair', visibility: 'hidden' }, p.svg);
+  const area = el('rect', { x: p.m.l, y: p.m.t, width: p.W - p.m.l - p.m.r, height: p.H - p.m.t - p.m.b, fill: 'transparent' }, p.svg);
+  area.addEventListener('pointermove', ev => {
+    const r = p.svg.getBoundingClientRect(), px = (ev.clientX - r.left) * p.W / r.width;
+    const got = rows(p.inv(px));
+    if (!got) return;
+    line.setAttribute('x1', p.sx(got.x)); line.setAttribute('x2', p.sx(got.x));
+    line.setAttribute('visibility', 'visible');
+    showTip(ev, got.rows);
+  });
+  area.addEventListener('pointerleave', () => { line.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+
+function nearest(series, x) {            // series sorted by [0]
+  let lo = 0, hi = series.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (series[mid][0] < x) lo = mid; else hi = mid; }
+  return Math.abs(series[lo][0] - x) <= Math.abs(series[hi][0] - x) ? series[lo] : series[hi];
+}
+
+/* Many points as a band: the lowest and highest in each pixel column */
+function band(p, pts, attrs) {
+  const cols = new Map();
+  for (const [x, y] of pts) {
+    const c = Math.round(p.sx(x));
+    const b = cols.get(c);
+    if (b) { b[0] = Math.min(b[0], y); b[1] = Math.max(b[1], y); } else cols.set(c, [y, y]);
+  }
+  let d = '';
+  for (const [c, [a, b]] of cols) d += `M${c},${(p.sy(a) + 0.75).toFixed(1)}V${(p.sy(b) - 0.75).toFixed(1)}`;
+  el('path', { d, 'stroke-width': 1.5, ...attrs }, p.g);
+}
+
+function legend(box, items) {
+  box.replaceChildren(...items.map(([c, text, dash]) => h('span', {},
+    h('span', { class: 'key', style: dash ? `background:repeating-linear-gradient(90deg,${c} 0 4px,transparent 4px 7px);height:3px;vertical-align:3px` : 'background:' + c }), text)));
+}
+
+function drawMeasurements(r) {
+  const logsIn = r.logs.filter(l => l.d.trace.length);
+  if (!logsIn.length) return;
+  legend($('logLegend'), logsIn.map((l, i) => [color(i), l.name]));
+  const hours = (l, pc) => (pc - l.d.trace[0][0]) / 3600;
+  const ms = (l, y) => (y - l.d.trace[0][1]) * 1000;
+  let xMax = 0, yLo = Infinity, yHi = -Infinity;
+  for (const l of logsIn) {
+    xMax = Math.max(xMax, hours(l, l.d.trace[l.d.trace.length - 1][0]));
+    for (const [, y] of l.d.trace) { const v = ms(l, y); if (v < yLo) yLo = v; if (v > yHi) yHi = v; }
+  }
+  const xr = [0, Math.max(xMax, 0.1)];
+  const p = plot($('cDiff'), { x: xr, y: nice(yLo, yHi), xLabel: 'hours since the log began', label: 'Clock minus computer over time, per log' });
+  logsIn.forEach((l, i) => {
+    const pts = l.d.trace.map(([pc, y, s]) => [hours(l, pc), ms(l, y), s]);
+    const nSec = l.d.sections.length;
+    for (let s = 0; s < nSec; s++) {
+      const sec = l.d.sections[s], mine = pts.filter(q => q[2] === s);
+      if (!mine.length) continue;
+      if (s) el('line', { x1: p.sx(mine[0][0]), x2: p.sx(mine[0][0]), y1: p.m.t, y2: p.H - p.m.b, stroke: 'var(--axis)', 'stroke-width': 1 }, p.g);
+      band(p, mine, { stroke: color(i), opacity: 0.45 });
+      if (l.d.rate !== null && sec.n) {         // the fit: the section's average point, the common slope
+        const mt = sec.origin[0] + sec.t / sec.n, md = sec.origin[1] + sec.d / sec.n;
+        const at = pc => [hours(l, pc), ms(l, md + l.d.rate / DAY * (pc - mt))];
+        const ends = [sec.origin[0], sec.recent[sec.recent.length - 1][0]];
+        polyline(p, ends.map(at), { stroke: color(i) });
+        for (const e of [-l.d.error, l.d.error])       // the drift's 95 % range, about the middle
+          polyline(p, ends.map(pc => [hours(l, pc), ms(l, md + (l.d.rate + e) / DAY * (pc - mt))]),
+            { stroke: color(i), 'stroke-width': 1, 'stroke-dasharray': '4 3' });
+      }
+    }
+  });
+  crosshair(p, x => ({ x, rows: [{ bold: fmt('%.2f h', x) }, ...logsIn.map((l, i) => {
+    const q = nearest(l.d.trace, l.d.trace[0][0] + x * 3600);
+    return { color: color(i), text: `${l.name}: ${minus(fmt('%+.1f', ms(l, q[1])))} ms` };
+  })] }));
+
+  let tLo = Infinity, tHi = -Infinity;
+  for (const l of logsIn) for (const [, t] of l.series) { tLo = Math.min(tLo, t); tHi = Math.max(tHi, t); }
+  if (!isFinite(tLo)) { $('cTemp').replaceChildren(h('p', { class: 'note' }, 'No exact temperatures in these logs.')); return; }
+  const q = plot($('cTemp'), { x: xr, y: nice(tLo - 0.2, tHi + 0.2, 4), height: 200, xLabel: 'hours since the log began', label: 'Temperature over time, per log' });
+  logsIn.forEach((l, i) => {
+    if (!l.series.length) return;
+    band(q, l.series.map(([pc, t]) => [hours(l, pc), t]), { stroke: color(i), opacity: 0.8 });
+    const avg = l.temps.sum / l.temps.n;
+    el('line', { x1: q.sx(0), x2: q.sx(hours(l, l.series[l.series.length - 1][0])), y1: q.sy(avg), y2: q.sy(avg), stroke: color(i), 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }, q.g);
+  });
+  crosshair(q, x => ({ x, rows: [{ bold: fmt('%.2f h', x) }, ...logsIn.filter(l => l.series.length).map(l => {
+    const i = logsIn.indexOf(l), s = nearest(l.series, l.d.trace[0][0] + x * 3600);
+    return { color: color(i), text: `${l.name}: ${minus(fmt('%.1f', s[1]))} °C (average ${minus(fmt('%.1f', l.temps.sum / l.temps.n))})` };
+  })] }));
+}
+
+function drawCurve(r) {
+  const c = r.curve, pts = r.logs.filter(l => l.point);
+  const lows = pts.map(l => l.temps.low), highs = pts.map(l => l.temps.high);
+  const xr = [Math.min(10, Math.floor(Math.min(...lows) - 1)), Math.max(35, Math.ceil(Math.max(...highs) + 1))];
+  const usualAt = t => c.usual.best - CURVE * (t - c.usual.t0) ** 2;
+  const fullAt = c.full ? (t => c.full[1][0] - c.full[2][0] * (t - c.full[0][0]) ** 2) : null;
+  const xs = [];
+  for (let t = xr[0]; t <= xr[1] + 1e-9; t += 0.25) xs.push(t);
+  // the y range: the data with their errors, and the curves where the data are
+  const inData = xs.filter(t => t >= Math.min(...lows) - 3 && t <= Math.max(...highs) + 3);
+  const alone = t => [c.best - c.curve * (t - c.t0) ** 2, ...c.crystals.map(([, t0, f, k]) => f - k * (t - t0) ** 2)];
+  const env = xs.map(t => { const v = alone(t); return [Math.min(...v), Math.max(...v)]; });
+  const ys = pts.flatMap(l => [l.point[2] - l.point[3], l.point[2] + l.point[3]])
+    .concat(inData.map(usualAt), fullAt ? inData.map(fullAt) : [], inData.flatMap(t => alone(t)));
+  const p = plot($('cCurve'), { x: xr, y: nice(Math.min(...ys), Math.max(...ys)), height: 320, xLabel: 'average temperature (°C)',
+    label: 'Drift against temperature: the logs and the fitted curves' });
+  el('text', { x: p.m.l + 4, y: p.m.t + 12, class: 'title' }, p.svg, 'drift (s per day, + = fast)');
+  // T0 with its uncertainty
+  const t0 = c.t0, e0 = c.error;
+  el('rect', { x: p.sx(t0 - e0), y: p.m.t, width: Math.max(1, p.sx(t0 + e0) - p.sx(t0 - e0)), height: p.H - p.m.t - p.m.b, fill: 'var(--band)' }, p.g);
+  el('line', { x1: p.sx(t0), x2: p.sx(t0), y1: p.m.t, y2: p.H - p.m.b, class: 'ref' }, p.g);
+  el('text', { x: p.sx(t0) + 6, y: p.H - p.m.b - 8, class: 'lbl' }, p.g, minus(fmt('T0 %.1f °C ± %.1f', t0, e0)));
+  area(p, xs, env, { fill: 'var(--ink)', opacity: 0.08 });
+  polyline(p, xs.map(t => [t, usualAt(t)]), { stroke: 'var(--dim)', 'stroke-dasharray': fullAt ? '6 4' : '' });
+  if (fullAt) polyline(p, xs.map(t => [t, fullAt(t)]), { stroke: 'var(--ink)' });
+  legend($('curveLegend'), [
+    ...(fullAt ? [['var(--ink)', minus(fmt('measured curve: K = %.4f ppm/°C²', c.full[2][0] * PPM))]] : []),
+    ['var(--dim)', 'usual K = 0.034 ppm/°C²', !!fullAt],
+    ['color-mix(in srgb,var(--ink) 15%,transparent)', 'range at the edges of F0, T0, K (95 %)'],
+    ...pts.map(l => [color(r.logs.indexOf(l)), l.name])]);
+  // the logs: temperature range, drift with its 95 % range
+  pts.forEach(l => {
+    const i = r.logs.indexOf(l), [t, , g, e] = l.point;
+    const gr = el('g', { tabindex: 0, role: 'img', 'aria-label': `${l.name}: ${fmt('%.1f', t)} C, ${fmt('%+.3f', g)} s per day` }, p.g);
+    el('line', { x1: p.sx(l.temps.low), x2: p.sx(l.temps.high), y1: p.sy(g), y2: p.sy(g), stroke: color(i), 'stroke-width': 2, opacity: 0.5 }, gr);
+    el('line', { x1: p.sx(t), x2: p.sx(t), y1: p.sy(g - e), y2: p.sy(g + e), stroke: color(i), 'stroke-width': 2 }, gr);
+    for (const y of [g - e, g + e]) el('line', { x1: p.sx(t) - 5, x2: p.sx(t) + 5, y1: p.sy(y), y2: p.sy(y), stroke: color(i), 'stroke-width': 2 }, gr);
+    el('circle', { cx: p.sx(t), cy: p.sy(g), r: 5.5, fill: color(i), stroke: 'var(--card)', 'stroke-width': 2 }, gr);
+    el('circle', { cx: p.sx(t), cy: p.sy(g), r: 16, fill: 'transparent' }, gr);
+    const tip = ev => showTip(ev, [{ color: color(i), bold: l.name },
+      { text: minus(fmt('average %.1f °C (%.1f to %.1f)', t, l.temps.low, l.temps.high)) },
+      { text: minus(fmt('drift %+.3f ± %.3f s per day', g, e)) },
+      { text: minus(fmt('= %+.2f ± %.2f ppm, %s', g * PPM, e * PPM, spanText(l.d.span))) }]);
+    gr.addEventListener('pointermove', tip);
+    gr.addEventListener('pointerleave', hideTip);
+    gr.addEventListener('focus', () => { const b = gr.getBoundingClientRect(); tip({ clientX: b.right, clientY: b.top }); });
+    gr.addEventListener('blur', hideTip);
+  });
+  const fitted = c.measured ? 'the measured curve' : 'the usual K';
+  $('curveText').textContent = minus(
+    `Each dot is a log: its average temperature, and the drift with its 95 % range (bar); the faint line is the temperature range during the log. ` +
+    `drift = F0 − K (T − T0)², plus K times the temperature's variance within each log. ` +
+    (c.full ? `Three or more logs give all three: T0 ${fmt('%.1f', c.full[0][0])} °C, F0 ${fmt('%+.3f', c.full[1][0])} s per day, K ${fmt('%.4f', c.full[2][0] * PPM)} ppm/°C². `
+      : pts.length === 2 ? 'Two logs give T0 and F0 only: K is assumed (0.034 ppm/°C²). ' : 'These logs do not show a curve. ') +
+    `The result uses ${fitted}: T0 ${fmt('%.1f', c.t0)} ± ${fmt('%.1f', c.error)} °C, F0 ${fmt('%+.3f', c.best)} s per day.`);
+  const tbl = [['T (°C)', 'usual K', ...(fullAt ? ['measured'] : [])]];
+  tbl[0].push('range (95 %)');
+  for (let t = xr[0]; t <= xr[1]; t += 5) {
+    const v = alone(t);
+    tbl.push([String(t), sd(usualAt(t), 3), ...(fullAt ? [sd(fullAt(t), 3)] : []), sd(Math.min(...v), 3) + ' to ' + sd(Math.max(...v), 3)]);
+  }
+  table($('curveTable'), tbl);
+}
+
+function table(box, rows) {
+  box.replaceChildren(h('thead', {}, h('tr', {}, ...rows[0].map(x => h('th', {}, x)))),
+    h('tbody', {}, ...rows.slice(1).map(r => h('tr', {}, ...r.map(x => h('td', {}, x))))));
+}
+
+function drawBeta(r) {
+  const b = r.curve.beta, msg = $('betaMsg');
+  $('cBeta').replaceChildren(); $('pairTable').replaceChildren();
+  if (!b) {
+    msg.className = 'verdict warn';
+    msg.textContent = r.points.length === 2 ? '⚠ Not possible with two logs: there T0 comes from an assumed β, so the formula would only return that. Add a third log at another temperature.'
+      : '⚠ These logs do not show a curve: their temperatures are too alike, or one of them is wrong.';
+    return;
+  }
+  const lvl = { good: ['good', '✓ Good'], slightly: ['warn', '⚠ Slightly outside: still possible'], unclear: ['warn', '⚠ Outside, but too uncertain to tell'], far: ['bad', '✕ Far outside: do not use'] }[b.level];
+  msg.className = 'verdict ' + lvl[0];
+  msg.textContent = minus(`${lvl[1]}. β = ${fmt('%.4f', b.value)} ± ${fmt('%.4f', b.error)} ppm/°C².`);
+  const lo = Math.min(-0.05, b.value - b.error - 0.005), hi = Math.max(-0.02, b.value + b.error + 0.005);
+  const p = plot($('cBeta'), { x: nice(lo, hi, 6), y: [0, 1], height: 120, xLabel: 'β (ppm/°C²)', label: 'Measured beta and the expected range',
+    yFmt: () => '' });
+  const [l1, l2] = [-BETA[1], -BETA[0]];
+  el('rect', { x: p.sx(l1 - BETA_FAR), y: p.m.t, width: p.sx(l2 + BETA_FAR) - p.sx(l1 - BETA_FAR), height: p.H - p.m.t - p.m.b, fill: 'var(--band2)' }, p.g);
+  el('rect', { x: p.sx(l1), y: p.m.t, width: p.sx(l2) - p.sx(l1), height: p.H - p.m.t - p.m.b, fill: 'var(--band)' }, p.g);
+  el('text', { x: p.sx((l1 + l2) / 2), y: p.m.t + 14, 'text-anchor': 'middle', class: 'lbl' }, p.g, 'expected');
+  el('text', { x: p.sx(l2 + BETA_FAR / 2), y: p.m.t + 14, 'text-anchor': 'middle' }, p.g, '±0.005');
+  const y = p.sy(0.4), col = { good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' }[lvl[0]];
+  el('line', { x1: p.sx(b.value - b.error), x2: p.sx(b.value + b.error), y1: y, y2: y, stroke: 'var(--ink)', 'stroke-width': 2 }, p.g);
+  el('circle', { cx: p.sx(b.value), cy: y, r: 6, fill: col, stroke: 'var(--ink)', 'stroke-width': 1.5 }, p.g);
+  el('text', { x: p.sx(b.value), y: y + 22, 'text-anchor': 'middle', class: 'lbl' }, p.g, minus(fmt('measured %.4f', b.value)));
+  // the formula with each pair of logs
+  const pts = r.logs.filter(l => l.point), rows = [['Log 1', 'Log 2', 'f₁ − f₂ (ppm)', '(T₁−T₀)² − (T₂−T₀)²', 'β (ppm/°C²)']];
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const [t1, v1, g1] = pts[i].point, [t2, v2, g2] = pts[j].point;
+    const df = (g1 - g2) * PPM, dq = (t1 - b.t0) ** 2 + v1 - (t2 - b.t0) ** 2 - v2;
+    rows.push([pts[i].name, pts[j].name, sd(df, 3), minus(fmt('%.2f', dq)), Math.abs(dq) < 0.5 ? '(too alike)' : minus(fmt('%.4f', df / dq))]);
+  }
+  table($('pairTable'), rows);
+}
+
+function drawScenarios(r) {
+  const c = r.curve, xs = [];
+  for (let t = 10; t <= 35 + 1e-9; t += 0.25) xs.push(t);
+  const at = t => scenarios(t, c.best, c.curve, c.t0, c.setT0, c.corr);
+  const names = ['nothing set', 'only T0 ' + fmt('%.1f', c.setT0) + ' °C', 'only correction ' + sd(c.corr), 'both (to set)'];
+  const all = xs.map(at);
+  const both = t => edgeBoth(t, c.crystals, c.best, c.curve, c.t0, c.setT0, c.corr);
+  const nothing = t => [c.best - c.curve * (t - c.t0) ** 2, ...c.crystals.map(([, t0, f, k]) => f - k * (t - t0) ** 2)];
+  const range = v => [Math.min(...v), Math.max(...v)];
+  const envBoth = xs.map(t => range(both(t))), envNothing = xs.map(t => range(nothing(t)));
+  const ys = all.flatMap(v => v.slice(0, 4)).concat([0], envBoth.flat(), envNothing.flat());
+  const p = plot($('cScene'), { x: [10, 35], y: nice(Math.min(...ys), Math.max(...ys)), height: 300, xLabel: 'average temperature (°C)',
+    label: 'Expected drift against temperature with each setting' });
+  el('text', { x: p.m.l + 4, y: p.m.t + 12, class: 'title' }, p.svg, 'drift (s per day, + = fast)');
+  el('line', { x1: p.m.l, x2: p.W - p.m.r, y1: p.sy(0), y2: p.sy(0), class: 'ref' }, p.g);
+  for (const l of r.logs.filter(l => l.point))           // where the logs were
+    el('line', { x1: p.sx(l.point[0]), x2: p.sx(l.point[0]), y1: p.H - p.m.b - 8, y2: p.H - p.m.b, stroke: color(r.logs.indexOf(l)), 'stroke-width': 3 }, p.g);
+  area(p, xs, envNothing, { fill: color(0), opacity: 0.15 });
+  area(p, xs, envBoth, { fill: color(3), opacity: 0.25 });
+  for (let k = 0; k < 4; k++) polyline(p, xs.map((t, i) => [t, all[i][k]]), { stroke: color(k), 'stroke-width': k === 3 ? 3 : 2 });
+  legend($('sceneLegend'), [...names.map((n, k) => [color(k), n]),
+    [`color-mix(in srgb,${color(3)} 35%,transparent)`, 'shaded bands: range at the edges (95 %)']]);
+  crosshair(p, x => {
+    const t = Math.round(Math.min(35, Math.max(10, x)) * 4) / 4, v = at(t);
+    return { x: t, rows: [{ bold: minus(fmt('%.2f °C', t)) },
+      ...names.map((n, k) => ({ color: color(k), text: `${n}: ${sd(v[k])} s/day (${minus(fmt('%+.1f', v[k] * 30))} s/month)` +
+        (k === 0 || k === 3 ? (([a, b]) => `, edges ${sd(a)} to ${sd(b)}`)(range((k ? both : nothing)(t))) : '') })),
+      { text: `correction for ${fmt('%.2f', t)} °C alone: ${sd(v[4])}` }] };
+  });
+  const rows = [['T', 'nothing set', 'only T0 ' + fmt('%.1f', c.setT0), 'only corr. ' + sd(c.corr), 'both (to set)', 'correction for T alone']];
+  for (let t = 10; t < 36; t += 5) rows.push([t + ' °C', ...at(t).map(v => sd(v))]);
+  table($('sceneTable'), rows);
+  const edgeRows = [['T', 'expected', ...c.crystals.map(x => minus(x[0])), 'worst s/month']];
+  for (let t = 10; t < 36; t += 5) {
+    const b = both(t);
+    edgeRows.push([t + ' °C', ...b.map(v => sd(v)), fmt('%.1f', Math.max(...b.map(Math.abs)) * 30)]);
+  }
+  table($('edgeTable'), edgeRows);
+}
+
+/* A shaded band between lo and hi */
+function area(p, xs, env, attrs) {
+  const top = xs.map((x, i) => p.sx(x).toFixed(1) + ',' + p.sy(env[i][1]).toFixed(1));
+  const bottom = xs.map((x, i) => p.sx(x).toFixed(1) + ',' + p.sy(env[i][0]).toFixed(1)).reverse();
+  el('path', { d: 'M' + top.join('L') + 'L' + bottom.join('L') + 'Z', ...attrs }, p.g);
+}
+
+/* ---- Page ---- */
+function render() {
+  hideTip();
+  const pcMs = parseFloat($('pcError').value);
+  const pcError = pcMs > 0 ? pcMs / 1000 : 0.010;
+  for (const id of ['resultBox', 'measBox', 'curveBox', 'betaBox', 'sceneBox', 'textBox']) $(id).hidden = true;
+  $('exampleNote').hidden = !example;
+  const tb = $('logTable').tBodies[0];
+  tb.replaceChildren();
+  $('logTable').hidden = !logs.length;
+  if (!logs.length) { $('msg').textContent = ''; last = null; return; }
+  const r = last = analyse(logs, pcError);
+  logs.forEach((log, i) => {
+    const l = r.logs[i], x = h('button', { type: 'button', class: 'x', 'aria-label': 'Remove ' + log.name }, '✕');
+    x.onclick = () => { logs.splice(i, 1); example = example && logs.length > 0; render(); };
+    const ok = l && l.point;
+    tb.append(h('tr', {}, h('td', {}, h('span', { class: 'key', style: 'background:' + color(i) }), log.name),
+      h('td', {}, l ? String(l.seen) : ''), h('td', {}, l ? spanText(l.d.span) : ''),
+      h('td', {}, ok ? minus(fmt('%.1f °C', l.point[0])) : ''), h('td', {}, ok ? minus(fmt('%.1f–%.1f', l.temps.low, l.temps.high)) : ''),
+      h('td', {}, ok ? minus(fmt('%+.3f ± %.3f', l.d.rate, l.d.error)) : ''), h('td', {}, ok ? minus(fmt('%+.2f ± %.2f', l.d.rate * PPM, l.d.error * PPM)) : ''),
+      h('td', {}, x)));
+  });
+  $('msg').textContent = r.error ? '⚠ ' + r.error : logs.length < 2 ? 'Add at least one more log, recorded at another temperature.' : '';
+  $('text').textContent = r.text + (r.error ? r.error + '\n' : '');
+  $('textBox').hidden = false;
+  if (r.logs.some(l => l.d.trace.length)) { $('measBox').hidden = false; drawMeasurements(r); }
+  if (!r.curve) return;
+  const c = r.curve;
+  $('resultBox').hidden = false;
+  $('hT0').textContent = minus(fmt('%.1f °C', c.setT0));
+  $('hCorr').textContent = minus(fmt('%+.2f s/day', c.corr));
+  $('hLeft').textContent = r.points.length > 2 ? minus(fmt('%.1f s/month', c.left * 30)) : '–';
+  $('hT0sub').textContent = minus(fmt('found %.1f ± %.1f °C (95 %%)', c.t0, c.error));
+  let worst = 0;
+  for (let t = 10; t <= 35; t += 0.5)
+    worst = Math.max(worst, ...edgeBoth(t, c.crystals, c.best, c.curve, c.t0, c.setT0, c.corr).map(Math.abs));
+  $('hWorst').textContent = fmt('%.1f s/month', worst * 30);
+  const v = $('verdict');
+  if (!c.good) { v.className = 'verdict bad'; v.textContent = '✕ Not reliable: do not set these values. See the sanity check below.'; }
+  else if (r.points.length === 2) { v.className = 'verdict warn'; v.textContent = '✓ To set. With two logs K is assumed and cannot be checked: a third log at another temperature measures it.'; }
+  else { v.className = 'verdict good'; v.textContent = '✓ To set on the clock or the web page.'; }
+  if (c.apart < 4 || c.error > 2) v.textContent += ' Not precise yet: use logs of a whole day, averages at least 5 °C apart.';
+  for (const id of ['curveBox', 'betaBox', 'sceneBox']) $(id).hidden = false;
+  drawCurve(r); drawBeta(r); drawScenarios(r);
+}
+
+async function addFiles(files) {
+  if (example) { logs = []; example = false; }
+  for (const f of files) {
+    const text = await f.text();
+    const i = logs.findIndex(l => l.name === f.name);
+    if (i >= 0) logs[i] = { name: f.name, text }; else logs.push({ name: f.name, text });
+  }
+  render();
+}
+
+/* Made-up logs: a crystal with T0 25 C, F0 -0.30 s per day, K 0.034, one report every 10 s */
+function madeUp() {
+  let seed = 20261218;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const adc = t => { const r = Math.exp(3950 * (1 / (t + 273.15) - 1 / 298.15)); return Math.round(1023 * r / (1 + r)); };
+  const start = 1797000000;
+  return [[12, 'made-up-cool.csv'], [29, 'made-up-warm.csv'], [20, 'made-up-mid.csv']].map(([temp, name], k) => {
+    const rows = ['computer,clock,correction,done,up,adc,temperature,t0'];
+    let diff = 0.37;
+    const begin = start + k * 2 * DAY;
+    for (let s = 0; s < DAY; s += 10) {
+      const t = temp + 1.5 * Math.sin(2 * Math.PI * s / DAY), a = adc(t);
+      diff += (-0.30 - CURVE * (t - 25) ** 2) * 10 / DAY;
+      const pc = begin + s + 0.002 + rnd() * 0.002;
+      const clock = Math.floor((begin + s + diff - rnd() * 0.01 + 0.005) * 1000) / 1000;
+      rows.push([pc.toFixed(4), clock.toFixed(3), '0.0', '0.0', s + 30, a, degrees(a).toFixed(2), ''].join(','));
+    }
+    return { name, text: rows.join('\n') + '\n' };
+  });
+}
+
+$('files').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); });
+$('example').onclick = () => { logs = madeUp(); example = true; render(); };
+$('clear').onclick = () => { logs = []; example = false; render(); };
+$('pcError').addEventListener('change', render);
+$('copy').onclick = () => navigator.clipboard.writeText($('text').textContent);
+let resizing;
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (last) render(); }, 150); });
+if (location.hash === '#example') $('example').onclick();
+</script>
+</body>
+</html>
