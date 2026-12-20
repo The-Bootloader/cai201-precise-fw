@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 #include "hal.h"                 /* SDCC needs the interrupt prototypes in this file */
 #include "voice.h"

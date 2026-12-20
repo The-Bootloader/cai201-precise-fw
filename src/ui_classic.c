@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The kit manual's interface: one menu with every setting. docs/SPEC.md */
 #include "hal.h"

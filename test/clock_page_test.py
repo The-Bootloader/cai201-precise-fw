@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 """Runs web/clock.html's sending in headless Chrome, in English and French, with screen frames at 60 Hz made
 by a timer: no script errors, the messages of a whole send and the next, the right number of flashes, and that

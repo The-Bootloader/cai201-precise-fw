@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Runs the real firmware image on a model of the CAI-201 board:
    an 8051 core with the STC timers, ADC and watchdog, a DS1302, the display module

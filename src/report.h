@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Status report on the serial port every 10 seconds: docs/SERIAL.md
    Only with REPORT defined (see Makefile), and only on clocks with the TM1650 display. */

@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* TM1650 display of the single-colour clock: SCL = D0, SDA = D1. */
 #ifndef TM1650_H

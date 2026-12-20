@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The clock itself, independent of the user interface: alarms, hourly report, snooze,
    time correction, temperature and brightness. */

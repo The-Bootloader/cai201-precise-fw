@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The user interface layer. Exactly one ui_*.c file is linked: make UI=traditional|classic.
    To add another, implement these functions in src/ui_<name>.c. It can use keys.h for input,

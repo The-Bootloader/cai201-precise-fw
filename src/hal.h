@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Display, timers, ADC, buzzer and buttons. */
 #ifndef HAL_H

@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Registers, pins and tuning constants. Pin tables: docs/HARDWARE.md */
 #ifndef BOARD_H

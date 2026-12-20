@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* User settings, kept in the DS1302's battery-backed RAM. */
 #ifndef SETTINGS_H

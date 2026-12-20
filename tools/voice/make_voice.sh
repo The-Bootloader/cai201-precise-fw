@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 # Regenerates the spoken prompts. Only needed after changing PROMPTS in make_voice.py: the
 # generated files are kept in src/. Needs apt-get download (Debian/Ubuntu) but no root.

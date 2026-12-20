@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* RTC test (make rtc-test-flash, then make monitor). Not part of the clock firmware.
    Measures what the clock's sub-second timing depends on, on the actual clock chip, which may not be a

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 # Usage: tools/flash.sh <stc8g|stc15w> <port> <hex>
 # Flashing erases the stock firmware for good. Wiring: docs/HARDWARE.md

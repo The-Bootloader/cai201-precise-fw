@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 """Tests tools/drift.py with made-up clocks of known drift."""
 import os

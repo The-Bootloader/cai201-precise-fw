@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* A bedside alarm clock's interface. docs/UI.md
    Tap SET: date, weekday, temperature.  Hold SET: set the clock.

@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Bring-up diagnostic (make diag-flash, then make monitor). Not part of the clock firmware.
    Reports on P3.1/TxD at 9600 baud. Scans for a two-wire display on D0/D1 and tries the

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 # Fetch everything needed to build and flash the CAI-201 firmware.
 # No root needed: all of it lands in ./toolchain. Safe to re-run; each step is

@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Real-time speech decoder: 6.4 kHz, 10 reflection coefficients per frame and,
    per quarter of a frame, a pitch predictor and a pulse. Bit format: tools/voice/make_voice.py (encode). */

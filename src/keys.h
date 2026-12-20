@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Debounced buttons. Masks are KEY_BIT_SET and KEY_BIT_UP from hal.h. */
 #ifndef KEYS_H

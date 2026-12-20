@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 """Checks that web/t0.html calculates exactly what make t0 (tools/drift.py --compare) does: the same text
 for the same logs. Runs the page's calculation in headless Chrome; skipped without Chrome."""

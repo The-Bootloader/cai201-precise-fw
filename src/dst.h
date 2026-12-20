@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Daylight saving time: moves the clock by an hour on the dates of the chosen schedule.
    docs/DST.md. Only with DST defined (see Makefile). */

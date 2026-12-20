@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* DS1302 real-time clock and its battery-backed RAM. */
 #ifndef DS1302_H

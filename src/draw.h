@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Composes the four digits. A user interface fills a frame with the draw_ functions (or seg[]
    directly) between draw_begin and draw_end; it never touches the display itself. */

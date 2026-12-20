@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Shows and changes one setting at a time. A user interface decides which fields to offer,
    in what order, and how to move between them. */

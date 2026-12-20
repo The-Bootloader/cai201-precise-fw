@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Receives data sent as flashes of light to the light sensor. Signal: docs/LIGHT.md
    Only with LIGHT defined (see Makefile). */

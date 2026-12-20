@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 # CAI-201 clock firmware. Run tools/setup.sh first. Targets: all test flash diag diag-flash rtc-test rtc-test-flash monitor drift drift-predict t0 size clean
 MCU  ?= stc8g

@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Applies the time and settings received as light. Format: docs/LIGHT.md */
 #ifndef REMOTE_H

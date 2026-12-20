@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Spoken prompts, played in the background. Without VOICE (see Makefile) these do nothing.
    Melodies, alarms and music_stop() silence the voice. */

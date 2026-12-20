@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 """Compares src/dst.c with the time zone database, hour by hour until 2040 (--all: 2099). Part of make test."""
 import ctypes

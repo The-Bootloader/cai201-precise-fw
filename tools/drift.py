@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Bootloader
 # SPDX-License-Identifier: Apache-2.0
 """Measures how fast or slow the clock runs, from its status report (docs/SERIAL.md) and this
 computer's time. The longer it runs, the more precise the result. Only listens, never sends."""

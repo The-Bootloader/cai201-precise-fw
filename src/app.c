@@ -1,3 +1,4 @@
+/* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Connects the modules. Everything the user sees is in the ui_*.c file chosen at build time. */
 #include "hal.h"
