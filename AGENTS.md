@@ -54,7 +54,6 @@ Update the Status section whenever the state changes.
   generates `voice_prompts.h` and `speech/<speaker>/`; only needed to change prompts.
 
 ## Critical facts
-- Licence: Apache 2.0 (`LICENSE`). Every source file starts with an `SPDX-FileCopyrightText: 2026 The Bootloader` line; new files too.
 - Licence: Apache 2.0 (`LICENSE`). Every source file starts with `SPDX-FileCopyrightText: 2026 The Bootloader` and
   `SPDX-License-Identifier: Apache-2.0` lines; new files too.
   The generators (`make_voice.py`, `light_vectors.sh`) write it. PDFs are third-party: `.gitignore` keeps them out.
