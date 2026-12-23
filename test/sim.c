@@ -845,9 +845,28 @@ static void set_temp(double c)
     double r = exp(3950 * (1 / (c + 273.15) - 1 / 298.15));
     adc_temp = (int)lround(1023 * r / (r + 1));
 }
+static void fix_sum(void)
+{
+    u8 c = 0x5A;
+    for (int k = 0; k < 30; k++) c = (u8)((u8)(c << 1 | c >> 7) ^ rram[k]);
+    rram[30] = c;
+}
+
+/* The defaults have every alarm and the hourly beep off. Most tests start from alarm 1 on (8:00) and the
+   hourly beep from 7 to 21, as a user would set them: written to the battery RAM, then a restart. */
+static void fixture(void)
+{
+    rram[2] = 7; rram[3] = 21; rram[5] |= 0x20; fix_sum();
+    reset_mcu(); run_ms(300);
+}
+static int quiet_defaults(void) { return rram[2] == rram[3] && !(rram[5] & 0x20); }
+
 static void factory(void)                  /* SET+UP, then jump to an hour without alarms */
 {
-    press(1, 1, 3200);
+    press(1, 1, 4000);                     /* armed after 3 s: a margin */
+    run_ms(300);
+    ok(quiet_defaults(), "factory reset: alarms and hourly beep off");
+    fixture();
     set_rtc(19, 1, 1, 12, 34, 0);
     run_ms(300);
 }
@@ -902,6 +921,10 @@ static void classic_tests(void)
     run_ms(200);
     expect(" 7:59");
     ok(rt[8] == 0, "trickle charger is off");
+    ok(quiet_defaults(), "alarms and hourly beep off by default");
+    ok(heard(12000) == 0, "so 8:00 is silent");
+    set_rtc(19, 1, 1, 8, 59, 58); ok(heard(4000) == 0, "and 9:00 too");
+    fixture(); set_rtc(19, 1, 1, 7, 59, 50); run_ms(200);
     ok(heard(8000) == 0, "silent before 8:00");
     ok(near(heard(2500), 1319), "alarm A1 plays Fur Elise at 8:00");
     ok(heard(55000) > 0, "alarm still playing after 55 s");
@@ -1115,7 +1138,7 @@ after_colours:
     ok((seen_seg[0] & seen_seg[1] & seen_seg[2] & seen_seg[3]) == 0xFF && (tm() || seen_rgb[0] == 7), "all segments lit white");
     key_set = key_up = 0; run_ms(100);
     ok(is_time(19, 1, 1, 7, 59) && heard(50) == 0, "07:59 on 2019-01-01, silent");
-    ok(near(heard(11000), 1319), "alarm at 8:00");
+    ok(quiet_defaults() && heard(11000) == 0, "alarms off: 8:00 is silent");
     tap_set();
     to_step(21 + has_t0() + has_dst()); expect("dP~ 4");
 }
@@ -1159,12 +1182,6 @@ static void set_by_light(const unsigned char *iv, double slow)
 }
 /* Settings in the battery RAM, in 0.01 s */
 static int corr(void) { return (short)(rram[21] | rram[22] << 8); }
-static void fix_sum(void)
-{
-    u8 c = 0x5A;
-    for (int k = 0; k < 30; k++) c = (u8)((u8)(c << 1 | c >> 7) ^ rram[k]);
-    rram[30] = c;
-}
 static void set_corr(int v) { rram[21] = (u8)v; rram[22] = (u8)(v >> 8); fix_sum(); reset_mcu(); run_ms(1000); }
 
 /* Daylight saving: the rules themselves are checked by test/dst_test.py */
@@ -1270,7 +1287,7 @@ static void drift_tests(int traditional)
             static const signed char offset[] = { 0, 9, -9, -9 };
             factory(); set_temp(15); rram[29] = 101; rram[15] = (u8)offset[i]; if (i == 3) rram[1] |= 8; set_corr(0);
             run_ms(16000);
-            for (int n = 0; n < 5; n++) { set_rtc(26, 12, 14, 8, n, 59); run_ms(1300); }
+            for (int n = 0; n < 5; n++) { set_rtc(26, 12, 14, 10, n, 59); run_ms(1300); }   /* no alarm: it would eat the next reset */
             set_rtc(26, 12, 15, 5, 0, 28); run_ms(300); double t0 = rtc_time(); u64 n0 = now; run_ms(5000);
             double got = rtc_time() - t0 - (double)(now - n0) / FOSC;
             if (!i) first = got;
@@ -1433,6 +1450,10 @@ static void traditional_tests(void)
     set_temp(25); adc_light = 100;
     reset_mcu(); run_ms(400);
     expect(" 7:59");
+    ok(quiet_defaults(), "alarms and hourly beep off by default");
+    ok(heard(12000) == 0, "so 8:00 is silent");
+    set_rtc(19, 1, 1, 8, 59, 58); ok(heard(4000) == 0, "and 9:00 too");
+    fixture(); set_rtc(19, 1, 1, 7, 59, 50); run_ms(400);
     ok(near(heard(11000), 1319), "alarm at 8:00");
     tap_up(1);
     ok(heard(1000) == 0, "UP silences it");
@@ -1516,7 +1537,7 @@ static void traditional_tests(void)
     title("reset with SET+UP");
     press(1, 1, 3200);
     ok(is_time(19, 1, 1, 7, 59), "07:59 on 2019-01-01");
-    ok(near(heard(11000), 1319), "alarm at 8:00");
+    ok(quiet_defaults() && heard(11000) == 0, "alarms off: 8:00 is silent");
 }
 
 static void has(const char *want) { if (!strstr(tx, want)) printf("  report:%s\n", tx); ok(strstr(tx, want) != NULL, want); }

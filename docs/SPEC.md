@@ -22,9 +22,9 @@ restored and the time becomes 2019-01-01 07:59:50. Ten seconds later, at 8:00, a
 | month, day | `1-01` | |
 | hour, minute (a change sets seconds to 0) | `7:59` | |
 | 24H / 12H | `24H` | 24H |
-| hourly report first, last hour | `7-21` | 7-21 |
+| hourly report first, last hour | `7-21` | 7-7: off |
 | **number of alarms, 1-5** (added at the user's request) | `AL- 1` | 1 |
-| for each alarm in use: on/off, hour, minute | `oN:A1` | A1 on, others off, all 8:00 |
+| for each alarm in use: on/off, hour, minute | `oN:A1` | all off, all 8:00 |
 | `oN:E` every day, `--:E` Monday to Friday | `oN: E` | oN |
 | automatic brightness | `oN- L` | oN |
 | brightness 1-3 (locked while automatic) | `L-3` | 3 |
@@ -58,7 +58,8 @@ Display modes: 1 = time, 2 = time+temperature, 3 = time+date+week, 4 = time+temp
 - The dC numbering differs between the two.
 
 ## Our decisions [D]
-- Alarm default times are 8:00. This is what makes the alarm sound 10 s after a reset.
+- At first (and after SET+UP) every alarm and the hourly report are off (the user's choice, 2026-12-23): a reset
+  must not wake anyone. Alarm times start at 8:00; the hourly report at 7-7, so that only the last hour needs changing.
 - An alarm repeats its tune for 60 s, or until any key is pressed. It replaces the hourly report.
 - Hourly report: two short beeps. Equal hours turn it off (Banggood). A range such as 22-6 wraps midnight.
 - Pages: time 10 s, others 3 s. Changing colours step every 2 s. Week: Monday = 1, Sunday = 7.

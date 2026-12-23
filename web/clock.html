@@ -100,7 +100,7 @@ header{position:relative}
       <div class="row"><label for="pages">Display shows</label><select id="pages"><option value="1">Time only</option><option value="2">Time and temperature</option><option value="3">Time, date and weekday</option><option value="4">Everything in turn</option></select></div>
       <div class="row"><label for="bright">Brightness</label><select id="bright"><option value="0">Automatic</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option></select></div>
       <div class="row"><label for="tune">Alarm melody</label><select id="tune"></select></div>
-      <div class="row"><label for="chime">Hourly beep</label><input type="checkbox" id="chime" checked></div>
+      <div class="row"><label for="chime">Hourly beep</label><input type="checkbox" id="chime"></div>
       <div class="row" id="chimeRow"><span><label for="from">From</label><select id="from"></select></span><span><label for="to">to</label><select id="to"></select></span></div>
       <div class="row"><label for="unit">Temperature in</label><select id="unit"><option value="0">°C</option><option value="1">°F</option></select></div>
       <div class="row"><label for="offset">Correct temperature by</label><select id="offset"></select></div>
@@ -318,7 +318,7 @@ function language(l) {
 }
 
 /* The clock's own defaults, then what was chosen here last time */
-const start = { speed: 67, pages: 1, from: 7, to: 21, offset: 0, corrBy: 0, comp: 0, t0: 25, dst: 0, on1: true, p0: 1, p1: 2, p2: 4, p3: 3, d0: 1, d1: 2, d2: 4, d3: 3, mode: 3 };
+const start = { speed: 67, pages: 1, from: 7, to: 21, offset: 0, corrBy: 0, comp: 0, t0: 25, dst: 0, p0: 1, p1: 2, p2: 4, p3: 3, d0: 1, d1: 2, d2: 4, d3: 3, mode: 3 };
 const fields = [...$('f').querySelectorAll('input,select')];
 const put = o => { for (const e of fields) if (e.id in o) e.type === 'checkbox' ? e.checked = o[e.id] : e.value = o[e.id]; };
 put(start);

@@ -10,8 +10,8 @@ static const __code settings_t defaults = {
     SETTINGS_MAGIC,
     1, 1, 1, 0, 3, 0, 0,         /* 24 h, daily, automatic brightness, Celsius, brightness 3,
                                     voice on */
-    7, 21,
-    1, 3, { { 8, 1, 0 }, { 8, 0, 0 }, { 8, 0, 0 }, { 8, 0, 0 }, { 8, 0, 0 } },
+    7, 7,                        /* hourly beep off: the same hour twice */
+    1, 3, { { 8, 0, 0 }, { 8, 0, 0 }, { 8, 0, 0 }, { 8, 0, 0 }, { 8, 0, 0 } },
     0,
     { RED << 4 | RED, GREEN << 4 | GREEN, BLUE << 4 | BLUE, (RED | GREEN) << 4 | RED | GREEN },
     0, 4, 0, 0, 0, { 0, 0, 0, 0, 0 }, 0, 0

@@ -102,6 +102,8 @@ The user's clock: STC8G1K17 (`MCU=stc8g`, the default), single-colour TM1650 dis
   the correction is timed to 1 ms (docs/RTCTEST.md). The user's third test run confirmed it on the clock. The first correction after setting the time (page, keys) is for
   the whole hours since then, if under 24 (MCU RAM counter, 24 at power-on and after each correction; TCOMP builds). Next: `make flash` (not yet done), set the time from the
   page, then a correction and T0 may be set.
+- Defaults changed 2026-12-23 at the user's request: every alarm and the hourly beep off (also on the web page).
+  Settings already in the clock stay as they are; only a SET+UP reset or a blank battery RAM takes the new defaults.
 - NOT yet tried on the clock: settings by light (docs/LIGHT.md), temperature compensation (T0), correction in hundredths in the menu, daylight saving time.
 - The automatic time correction was removed on 2026-12-17 at the user's request: the user sets what `make drift` or `make t0` shows.
 - Status report and `make drift` work on the clock: first log `drift-bedroom.csv` (2026-12-17). Do not delete it.
