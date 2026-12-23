@@ -104,11 +104,12 @@ The user's clock: STC8G1K17 (`MCU=stc8g`, the default), single-colour TM1650 dis
   page, then a correction and T0 may be set.
 - Defaults changed 2026-12-23 at the user's request: every alarm and the hourly beep off (also on the web page).
   Settings already in the clock stay as they are; only a SET+UP reset or a blank battery RAM takes the new defaults.
+- 2026-12-23: switching off the snoozing alarm (or using fewer alarms) cancels its snooze (docs/UI.md).
 - NOT yet tried on the clock: settings by light (docs/LIGHT.md), temperature compensation (T0), correction in hundredths in the menu, daylight saving time.
 - The automatic time correction was removed on 2026-12-17 at the user's request: the user sets what `make drift` or `make t0` shows.
 - Status report and `make drift` work on the clock: first log `drift-bedroom.csv` (2026-12-17). Do not delete it.
 - Never tested on hardware: the RGB display and the STC15W build.
 
 Next: `make flash`, then try `web/clock.html` on the real clock. If it is unreliable: try the Slow speed,
-then look at the sensor readings in the status report (`make monitor`). Flash free (2026-12-20): 174 bytes;
-classic UI 950; VOICE=1 194; STC15W traditional 13, classic 648. docs/SERIAL.md has an idea that saves about 1.7 KB more.
+then look at the sensor readings in the status report (`make monitor`). Flash free (2026-12-23): 269 bytes;
+classic UI 904; VOICE=1 277; STC15W traditional 108, classic 743. docs/SERIAL.md has an idea that saves about 1.7 KB more.

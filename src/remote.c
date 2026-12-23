@@ -29,6 +29,7 @@ static uint8_t take(uint8_t lowest, uint8_t highest)
 uint8_t remote_apply(void)
 {
     uint8_t i, v, n, has;
+    __xdata uint8_t *p;
     int corr;
 
     at = 1;
@@ -53,13 +54,13 @@ uint8_t remote_apply(void)
         }
         cfg.daily = v >> 7;
         cfg.alarms = n;
+        p = (__xdata uint8_t *)cfg.alarm;  /* the byte sent is alarm_t's first one: hour, on in bit 5 */
         for (i = 0; i < n; i++) {
             v = take(0, 0x20 | 23);
             if ((v & 0x1F) > 23)
                 bad = 1;
-            cfg.alarm[i].hour = v & 0x1F;
-            cfg.alarm[i].on = v >> 5;
-            cfg.alarm[i].min = take(0, 59);
+            *p++ = v;
+            *p++ = take(0, 59);
         }
     }
     if (has & HAS_OPTIONS) {

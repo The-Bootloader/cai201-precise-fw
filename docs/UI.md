@@ -13,6 +13,8 @@
 
 - Peeked screens return to the time after 4 s. Settings save and close after 15 s without a key.
 - Alarm shown: its time, or `oFF`. With several alarms, `A1`, `A2` ... appears first.
+- Snoozing: switching off the alarm that rang (here, in the options, from the web page, or by lowering the number
+  of alarms below it) also cancels its snooze (`clock_tick` in `clock.c`, any UI). Another alarm does not.
 - Set clock: hour, minute, year, month, day. Set alarm: hour, minute; this also switches it on.
 - While snoozing the colon stops blinking.
 - Options, in order: 24H/12H, hourly report first and last hour, number of alarms, alarm days,

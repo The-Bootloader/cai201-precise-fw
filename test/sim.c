@@ -1469,6 +1469,30 @@ static void traditional_tests(void)
     tap_up(1); tap_set(); expect("oFF "); expect_in(" 8:00", 5000);
     for (int m = 0; m < 12; m++) { set_rtc(19, 1, 1, 8, m, 58); ok(heard(2200) == 0, "SET cancels a snooze"); }
 
+    title("switching off the snoozing alarm cancels its snooze");
+    /* two alarms in use, at h1 and h2, both on */
+#define TWO_ALARMS(h1, h2) rram[4] = (u8)((rram[4] & ~7) | 2); rram[5] = (h1) | 0x20; rram[6] = 0; \
+        rram[7] = (h2) | 0x20; rram[8] = 0; fix_sum(); reset_mcu(); run_ms(300)
+#define SNOOZED_AT_8() set_rtc(19, 1, 1, 7, 59, 58); ok(heard(4000) > 0, "the 8:00 alarm rings"); \
+        tap_up(1); ok(heard(1000) == 0, "UP snoozes it")
+#define AFTER_SNOOZE(rings, what) for (int m = 1; m < 8; m++) { set_rtc(19, 1, 1, 8, m, 58); run_ms(2500); } \
+        set_rtc(19, 1, 1, 8, 8, 58); ok((heard(4000) > 0) == (rings), what); tap_set(); run_ms(500)
+    TWO_ALARMS(8, 7); SNOOZED_AT_8();
+    tap_up(1); tap_up(1); expect("oFF "); ok(!(rram[5] & 0x20), "UP, UP: alarm 1 off");
+    AFTER_SNOOZE(0, "alarm 1 off while snoozing: it does not ring again");
+    TWO_ALARMS(7, 8); SNOOZED_AT_8();
+    tap_up(1); tap_up(1); expect("oFF "); ok(!(rram[5] & 0x20) && (rram[7] & 0x20), "alarm 1 off, alarm 2 still on");
+    AFTER_SNOOZE(1, "another alarm off: the snooze of alarm 2 stays");
+    TWO_ALARMS(7, 8); SNOOZED_AT_8();
+    press(1, 1, 80); expect("24H "); tap_set(); tap_set(); tap_set(); expect("AL~ 2"); tap_up(4); expect("AL~ 1");
+    press(1, 0, 1600); ok((rram[4] & 7) == 1, "number of alarms down to 1");
+    AFTER_SNOOZE(0, "alarm 2 no longer in use: its snooze ends too");
+    TWO_ALARMS(7, 8); SNOOZED_AT_8();
+    AFTER_SNOOZE(1, "and without a change it rings again");
+#undef TWO_ALARMS
+#undef SNOOZED_AT_8
+#undef AFTER_SNOOZE
+
     title("home screen shows only the time");
     factory();
     for (int i = 0; i < 40; i++) { ok(!strncmp(screen(), "12", 2), "time"); run_ms(400); }

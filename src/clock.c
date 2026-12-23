@@ -1,5 +1,6 @@
 /* SPDX-FileCopyrightText: 2026 The Bootloader */
 /* SPDX-License-Identifier: Apache-2.0 */
+#include <string.h>
 #include "board.h"
 #include "hal.h"
 #include "ds1302.h"
@@ -24,6 +25,8 @@ static __idata uint16_t ring_left;
 __xdata int32_t clock_corrected;
 #endif
 __idata uint8_t clock_snooze;              /* minutes */
+static __xdata alarm_t *__idata rang;      /* the alarm that rang last, so the one snoozing */
+static __idata uint8_t rang_n;             /* and its number, 0.. */
 static __idata uint8_t last_min, corr_done, corr_held;
 #ifdef TCOMP
 /* Whole hours since the time was set (page, buttons), up to 24. 24 at power-on and after each correction:
@@ -48,12 +51,9 @@ void clock_set_time(void)
 
 void clock_factory_time(void)
 {
-    rtc.year = 19;
-    rtc.month = 1;
-    rtc.day = 1;
-    rtc.hour = 7;
-    rtc.min = 59;
-    rtc.sec = 50;
+    static const __code uint8_t factory[6] = { 50, 59, 7, 1, 1, 19 };    /* 2019-01-01 07:59:50 */
+
+    memcpy(&rtc, factory, sizeof factory);
     clock_set_time();
 }
 
@@ -67,19 +67,23 @@ static const __code uint16_t ntc[26] = {
 /* Uncorrected, in tenths of a degree C */
 static int sensor_temperature(void)
 {
-    uint16_t a = clock_temp;
-    uint16_t hi, lo;
-    uint8_t i;
+    const __code uint16_t *t = ntc;
+    uint16_t a = clock_temp, hi, lo;
+    int base = -400;
 
-    if (a >= ntc[0] * 16)
-        a = ntc[0] * 16;
-    if (a <= ntc[25] * 16)
-        a = ntc[25] * 16;
-    for (i = 0; i < 24 && a < ntc[i + 1] * 16; i++)
-        ;
-    hi = ntc[i] * 16;
-    lo = ntc[i + 1] * 16;
-    return -400 + 50 * (int)i + (int)((uint32_t)(hi - a) * 50 / (hi - lo));
+    if (a > 998 * 16)                    /* ntc[0], ntc[25] */
+        a = 998 * 16;
+    if (a < 100 * 16)
+        a = 100 * 16;
+    for (;;) {                           /* the 5 C step with ntc[n] >= a > ntc[n + 1], the last one at most */
+        hi = t[0] << 4;
+        lo = t[1] << 4;
+        if (a >= lo || t == ntc + 24)
+            break;
+        t++;
+        base += 50;
+    }
+    return base + (int)((uint32_t)(hi - a) * 50 / (hi - lo));
 }
 
 /* Corrected temperature in the selected unit, rounded */
@@ -167,8 +171,11 @@ static uint8_t alarm_due(void)
     if (!cfg.daily && rtc.wday > 5)
         return 0;
     for (i = 0; i < cfg.alarms; i++)
-        if (cfg.alarm[i].on && cfg.alarm[i].hour == rtc.hour && cfg.alarm[i].min == rtc.min)
+        if (cfg.alarm[i].on && cfg.alarm[i].hour == rtc.hour && cfg.alarm[i].min == rtc.min) {
+            rang = &cfg.alarm[i];
+            rang_n = i;
             return 1;
+        }
     return 0;
 }
 
@@ -352,6 +359,9 @@ void clock_tick(uint8_t events)
     update_brightness();
     if (ring_left && !--ring_left)
         music_stop();
+    /* Switching off the snoozing alarm (buttons, menu, page, fewer alarms) also cancels its snooze */
+    if (!rang->on || rang_n >= cfg.alarms)
+        clock_snooze = 0;
     if (rtc.min != last_min) {
 #ifdef TCOMP
         compensate();

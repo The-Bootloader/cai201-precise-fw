@@ -61,6 +61,8 @@ Display modes: 1 = time, 2 = time+temperature, 3 = time+date+week, 4 = time+temp
 - At first (and after SET+UP) every alarm and the hourly report are off (the user's choice, 2026-12-23): a reset
   must not wake anyone. Alarm times start at 8:00; the hourly report at 7-7, so that only the last hour needs changing.
 - An alarm repeats its tune for 60 s, or until any key is pressed. It replaces the hourly report.
+- Switching off the snoozing alarm, or no longer using it (fewer alarms), cancels its snooze (the user's choice,
+  2026-12-23). Switching off another alarm does not.
 - Hourly report: two short beeps. Equal hours turn it off (Banggood). A range such as 22-6 wraps midnight.
 - Pages: time 10 s, others 3 s. Changing colours step every 2 s. Week: Monday = 1, Sunday = 7.
 - dU-3 "Spanish bullfighter" plays the Toreador Song from Carmen: the manuals do not name the piece.
